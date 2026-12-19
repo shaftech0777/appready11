@@ -127,8 +127,8 @@ export function ApplicationDetailPage() {
           </div>
         ) : app && detail ? (
           <>
-            <div className="surface-card-glow rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-2xl">
+            <div className="surface-card-glow rounded-3xl p-5 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-2xl min-w-0">
                 <div className="text-xs text-slate-400 flex flex-wrap items-center gap-2">
                   <span>{formatPlatform(app.targetPlatform)}</span>
                   <span aria-hidden="true">·</span>
@@ -136,11 +136,11 @@ export function ApplicationDetailPage() {
                   {app.bundleId && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono">{app.bundleId}</span>
+                      <span className="font-mono break-all sm:break-normal">{app.bundleId}</span>
                     </>
                   )}
                 </div>
-                <h1 className="font-display text-3xl font-bold text-white">{app.name}</h1>
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-white break-words">{app.name}</h1>
                 <p className="text-sm text-slate-300 leading-relaxed">{app.description}</p>
                 <div className="pt-1">
                   <RiskLevelLabel level={app.latestRiskLevel} />

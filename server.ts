@@ -221,6 +221,7 @@ export function createApp() {
       status: 'ok',
       databaseMode: config.databaseMode,
       storageMode: storageModeLabel(config.databaseMode),
+      ...(config.supabaseHost ? { supabaseHost: config.supabaseHost } : {}),
       ruleEngineVersion: RULE_ENGINE_VERSION,
       policySnapshotVersion: POLICY_SNAPSHOT_VERSION,
       questionnaireVersion: QUESTIONNAIRE_VERSION,
@@ -245,6 +246,7 @@ export function createApp() {
         success: readiness.ok,
         status: readiness.ok ? 'ready' : 'unavailable',
         databaseMode: repos.mode,
+        ...(config.supabaseHost ? { supabaseHost: config.supabaseHost } : {}),
         detail: readiness.detail,
         workerPaused: worker.paused,
         groqConfigured: config.groqConfigured,
@@ -1283,14 +1285,14 @@ export function createApp() {
 
     const rawMsg = err instanceof Error ? err.message : 'Internal server error';
     if (
-      /schema is not initialized|missing table|pgrst205|42p01|could not find the (table|function)|schema cache|does not exist/i.test(
+      /schema is not initialized|missing table|pgrst205|pgrst204|42p01|42703|could not find the (table|function)|could not find the .* column|schema cache|does not exist/i.test(
         rawMsg,
       )
     ) {
       logger.error('api.schema_unavailable', { requestId, message: rawMsg });
       res.status(503).json({
         success: false,
-        error: 'Database schema is not initialized. Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor.',
+        error: 'Database schema is not initialized. Run docs/supabase-complete-setup.sql (or docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql) in the Supabase SQL Editor.',
         errorCode: 'DEPENDENCY_UNAVAILABLE',
         meta: { requestId },
       });
@@ -1339,6 +1341,7 @@ async function bootstrap() {
       port: config.port,
       nodeEnv: config.nodeEnv,
       databaseMode: config.databaseMode,
+      ...(config.supabaseHost ? { supabaseHost: config.supabaseHost } : {}),
       groqEnabled: config.groqEnabled,
       groqConfigured: config.groqConfigured,
       groqStatus: config.groqStatus,

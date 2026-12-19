@@ -187,7 +187,22 @@ export function AssessmentReportPage() {
               <h2 className="font-display text-lg font-semibold text-white">
                 Findings Breakdown ({report.findings.length})
               </h2>
-              <div className="overflow-x-auto">
+
+              <div className="space-y-3 md:hidden print:hidden">
+                {report.findings.map((f) => (
+                  <div key={f.id} className="surface-inset rounded-xl p-4 space-y-2 text-xs">
+                    <div className="font-medium text-white text-sm">{f.title}</div>
+                    <p className="text-slate-400 leading-relaxed">{f.reason}</p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+                      <ComplianceStatusLabel status={f.status} />
+                      <SeverityText severity={f.severity} />
+                      <span className="text-slate-300">{formatPlatform(f.platform)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block print:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-slate-500/20 text-slate-400">
                     <tr>

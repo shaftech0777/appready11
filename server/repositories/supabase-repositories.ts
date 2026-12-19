@@ -60,7 +60,7 @@ function toDatabaseError(
 ): Error {
   if (isMissingSchemaError(err)) {
     return new DependencyUnavailableError(
-      `Supabase schema is not initialized (${err.message}). Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor.`,
+      `Supabase schema is not initialized (${err.message}). Run docs/supabase-complete-setup.sql (or docs/supabase-schema.sql followed by docs/migrations/001_backend_stabilization.sql) in the Supabase SQL Editor.`,
     );
   }
   return new Error(`Database error ${context}: ${err.message}`);
@@ -290,13 +290,19 @@ export function createSupabaseRepositories(): RepositoryBundle {
         if (patch.latestAssessmentId !== undefined) payload.latest_assessment_id = patch.latestAssessmentId;
         if (patch.questionnaireCompletedAt !== undefined) payload.questionnaire_completed_at = patch.questionnaireCompletedAt;
         const { data, error } = await db.from('applications').update(payload).eq('id', id).select('*').maybeSingle();
-        if (error) throw toDatabaseError('updating application', error);
+        if (error) {
+          if (isInvalidUuidError(error)) return null;
+          throw toDatabaseError('updating application', error);
+        }
         return data ? mapAppRow(data as Record<string, unknown>) : null;
       },
       async delete(id: string): Promise<boolean> {
         const db = getSupabaseAdminClient();
         const { error, count } = await db.from('applications').delete({ count: 'exact' }).eq('id', id);
-        if (error) throw toDatabaseError('deleting application', error);
+        if (error) {
+          if (isInvalidUuidError(error)) return false;
+          throw toDatabaseError('deleting application', error);
+        }
         return (count ?? 0) > 0;
       },
     },
@@ -308,7 +314,10 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .select('*')
           .eq('application_id', applicationId)
           .order('submitted_at', { ascending: false });
-        if (error) throw toDatabaseError('listing questionnaire answers', error);
+        if (error) {
+          if (isInvalidUuidError(error)) return [];
+          throw toDatabaseError('listing questionnaire answers', error);
+        }
         return (data ?? []).map((r) => ({
           id: String(r.id),
           applicationId: String(r.application_id),
@@ -355,7 +364,10 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .select('*')
           .eq('application_id', applicationId)
           .order('created_at', { ascending: false });
-        if (error) throw toDatabaseError('listing repositories', error);
+        if (error) {
+          if (isInvalidUuidError(error)) return [];
+          throw toDatabaseError('listing repositories', error);
+        }
         return (data ?? []).map((row) => {
           const { extractedFiles: _omitted, ...pub } = mapRepoRow(row as Record<string, unknown>);
           return pub;
@@ -379,7 +391,10 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle();
-        if (error) throw toDatabaseError('loading latest repository', error);
+        if (error) {
+          if (isInvalidUuidError(error)) return null;
+          throw toDatabaseError('loading latest repository', error);
+        }
         return data ? mapRepoRow(data as Record<string, unknown>) : null;
       },
       async create(submission: StoredRepositorySubmission): Promise<RepositorySubmission> {
@@ -425,7 +440,10 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .eq('id', id)
           .select('*')
           .maybeSingle();
-        if (error) throw toDatabaseError('updating platform override', error);
+        if (error) {
+          if (isInvalidUuidError(error)) return null;
+          throw toDatabaseError('updating platform override', error);
+        }
         if (!data) return null;
         const { extractedFiles: _omitted, ...pub } = mapRepoRow(data as Record<string, unknown>);
         return pub;
@@ -518,7 +536,10 @@ export function createSupabaseRepositories(): RepositoryBundle {
         if (patch.aiExplanation !== undefined) payload.ai_explanation_json = patch.aiExplanation;
         if (patch.completedAt !== undefined) payload.completed_at = patch.completedAt;
         const { data, error } = await db.from('assessments').update(payload).eq('id', id).select('*').maybeSingle();
-        if (error) throw toDatabaseError('updating assessment', error);
+        if (error) {
+          if (isInvalidUuidError(error)) return null;
+          throw toDatabaseError('updating assessment', error);
+        }
         return data ? mapAssessmentRow(data as Record<string, unknown>) : null;
       },
       async saveExplanation(assessmentId: string, explanation: AiExplanationReport): Promise<void> {
@@ -710,7 +731,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
 
         if (isMissingSchemaError(error)) {
           throw new DependencyUnavailableError(
-            `Supabase schema is not initialized: ${error.message}. Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor, or set DATABASE_MODE=demo.`,
+            `Supabase schema is not initialized: ${error.message}. Run docs/supabase-complete-setup.sql (or docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql) in the Supabase SQL Editor, or set DATABASE_MODE=demo.`,
           );
         }
 
@@ -730,7 +751,10 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .eq('id', jobId)
           .select('*')
           .maybeSingle();
-        if (error) throw toDatabaseError('updating job', error);
+        if (error) {
+          if (isInvalidUuidError(error)) return null;
+          throw toDatabaseError('updating job', error);
+        }
         return data ? mapJobRow(data as Record<string, unknown>) : null;
       },
       async releaseExpiredLocks(): Promise<number> {

@@ -226,8 +226,8 @@ export function SourceSubmissionPage() {
           <ErrorBanner message="Application not found." />
         ) : (
           <>
-            <section className="surface-card rounded-2xl p-6 space-y-5">
-              <div className="flex flex-wrap gap-2 p-1 rounded-xl surface-inset w-fit">
+            <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap gap-2 p-1 rounded-xl surface-inset w-full sm:w-fit">
                 {[
                   { id: 'zip', label: 'ZIP Archive', icon: FileArchive },
                   { id: 'github', label: 'Public GitHub', icon: GitBranch },
@@ -261,7 +261,7 @@ export function SourceSubmissionPage() {
                   }}
                   onDragLeave={() => setDragOver(false)}
                   onDrop={handleDrop}
-                  className={`rounded-2xl border-2 border-dashed p-10 text-center transition-colors ${
+                  className={`rounded-2xl border-2 border-dashed p-6 sm:p-10 text-center transition-colors ${
                     dragOver
                       ? 'border-[#00F0FF] bg-[#00E5FF]/10'
                       : 'border-slate-500/30 bg-[#0A1628]/50 hover:border-[#00E5FF]/45'
@@ -402,7 +402,7 @@ export function SourceSubmissionPage() {
                       <span className="text-slate-300 font-medium">
                         Detected summary: <span className="text-white">{selectedRepo.platformDetection.summary}</span>
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="text-slate-400">Override platform:</span>
                         {(['android', 'ios', 'both'] as TargetPlatform[]).map((plat) => (
                           <button

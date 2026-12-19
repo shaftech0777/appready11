@@ -436,7 +436,7 @@ export function NewApplicationWizardPage() {
                 </p>
               </div>
 
-              <div className="inline-flex rounded-xl p-1 surface-inset">
+              <div className="flex flex-wrap sm:inline-flex gap-1 rounded-xl p-1 surface-inset w-full sm:w-fit">
                 {[
                   { id: 'zip' as const, label: 'ZIP Upload', icon: Upload },
                   { id: 'github' as const, label: 'Public GitHub', icon: Github },
@@ -539,25 +539,25 @@ export function NewApplicationWizardPage() {
             <div className="space-y-4">
               <h2 className="font-display text-xl font-bold text-white">5. Review Submission</h2>
               <div className="surface-inset rounded-2xl p-5 space-y-3 text-sm">
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
                   <span className="text-slate-400">Application</span>
-                  <span className="text-white font-medium">{name}</span>
+                  <span className="text-white font-medium break-words">{name}</span>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
                   <span className="text-slate-400">Target Store</span>
                   <span className="text-white">{formatPlatform(targetPlatform)}</span>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
                   <span className="text-slate-400">Category</span>
                   <span className="text-white">{category}</span>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
                   <span className="text-slate-400">Questionnaire</span>
                   <span className="text-[#00E676]">Saved ({Object.keys(answers).length} answers)</span>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
                   <span className="text-slate-400">Source Code</span>
-                  <span className="text-white">
+                  <span className="text-white break-words">
                     {repository ? `${repository.label} (${formatFramework(repository.platformDetection.detectedFramework)})` : 'Questionnaire only'}
                   </span>
                 </div>

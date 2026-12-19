@@ -159,7 +159,7 @@ export function AssessmentResultsPage() {
                   {assessment.applicationName}
                 </Link>
                 <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="font-display text-3xl font-bold text-white tracking-tight">
+                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
                     Readiness Assessment Results
                   </h1>
                   <RiskLevelLabel level={summary?.level} />
@@ -302,7 +302,7 @@ export function AssessmentResultsPage() {
                 <h2 className="font-display text-xl font-semibold text-white">
                   Findings ({totalFindings})
                 </h2>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 w-full md:w-auto">
                   <select
                     aria-label="Filter by compliance status"
                     value={statusFilter}
@@ -310,7 +310,7 @@ export function AssessmentResultsPage() {
                       setStatusFilter(e.target.value as ComplianceStatus | '');
                       setPage(1);
                     }}
-                    className="field-input rounded-xl px-3 py-2 text-xs"
+                    className="field-input w-full sm:w-auto rounded-xl px-3 py-2 text-xs"
                   >
                     <option value="">All statuses</option>
                     <option value="FAIL">Fail</option>
@@ -325,7 +325,7 @@ export function AssessmentResultsPage() {
                       setSeverityFilter(e.target.value as SeverityLevel | '');
                       setPage(1);
                     }}
-                    className="field-input rounded-xl px-3 py-2 text-xs"
+                    className="field-input w-full sm:w-auto rounded-xl px-3 py-2 text-xs"
                   >
                     <option value="">All severities</option>
                     <option value="CRITICAL">Critical</option>
@@ -341,7 +341,7 @@ export function AssessmentResultsPage() {
                       setKindFilter(e.target.value as FindingKind | '');
                       setPage(1);
                     }}
-                    className="field-input rounded-xl px-3 py-2 text-xs"
+                    className="field-input w-full sm:w-auto rounded-xl px-3 py-2 text-xs"
                   >
                     <option value="">All kinds</option>
                     <option value="store_policy">Store policy</option>

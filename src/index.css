@@ -20,13 +20,13 @@
 :root {
   color-scheme: dark;
   --surface-canvas: #060d20;
-  --surface-card: rgba(18, 31, 52, 0.72);
-  --surface-card-strong: rgba(14, 25, 44, 0.88);
-  --surface-input: rgba(10, 22, 40, 0.78);
+  --surface-card: rgba(16, 28, 48, 0.88);
+  --surface-card-strong: rgba(14, 25, 44, 0.94);
+  --surface-input: rgba(10, 22, 40, 0.84);
   --border-subtle: rgba(148, 184, 230, 0.16);
   --border-strong: rgba(148, 184, 230, 0.28);
   --brand-gradient: linear-gradient(90deg, #00f0ff 0%, #00e676 100%);
-  --brand-glow: 0 10px 30px -6px rgba(0, 230, 118, 0.32), 0 0 18px -4px rgba(0, 240, 255, 0.28);
+  --brand-glow: 0 8px 22px -6px rgba(0, 230, 118, 0.26), 0 0 14px -4px rgba(0, 240, 255, 0.22);
 }
 
 html {
@@ -54,22 +54,31 @@ code, pre, .font-mono {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature AppReady AI surface matching the reference auth cards */
+/* Signature AppReady AI surface (lightweight on mobile, glassy on tablet/desktop) */
 .surface-card {
   background: var(--surface-card);
   border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 24px 60px -24px rgba(2, 8, 23, 0.78);
+  box-shadow: 0 16px 40px -20px rgba(2, 8, 23, 0.72);
 }
 
 .surface-card-glow {
   position: relative;
   background: var(--surface-card);
   border: 1px solid rgba(148, 184, 230, 0.2);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 24px 60px -20px rgba(2, 8, 23, 0.85), inset 0 1px 0 rgba(0, 240, 255, 0.22);
+  box-shadow: 0 18px 44px -18px rgba(2, 8, 23, 0.78), inset 0 1px 0 rgba(0, 240, 255, 0.18);
+}
+
+@media (min-width: 640px) {
+  .surface-card {
+    background: rgba(18, 31, 52, 0.74);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .surface-card-glow {
+    background: rgba(18, 31, 52, 0.74);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
 }
 
 .surface-inset {

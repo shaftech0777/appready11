@@ -81,7 +81,7 @@ export function PoliciesExplorerContent() {
     <div className="space-y-6 animate-surface">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-white tracking-tight">Policy &amp; Rule Explorer</h1>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">Policy &amp; Rule Explorer</h1>
           <p className="mt-1.5 text-sm text-slate-400">
             Live references and deterministic rules served directly from the backend registry
             {ruleVersion ? ` · Rule engine v${ruleVersion}` : ''}.
@@ -191,39 +191,60 @@ export function PoliciesExplorerContent() {
           )}
         </div>
       ) : (
-        <div className="surface-card rounded-2xl overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-500/15 text-xs text-slate-400">
-              <tr>
-                <th className="py-3.5 px-5 font-medium">Rule</th>
-                <th className="py-3.5 px-4 font-medium">Platform</th>
-                <th className="py-3.5 px-4 font-medium">Category</th>
-                <th className="py-3.5 px-4 font-medium">Severity</th>
-                <th className="py-3.5 px-5 font-medium">Kind</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-500/10">
-              {filteredRules.map((rule) => (
-                <tr key={rule.id} className="hover:bg-slate-800/25 transition-colors">
-                  <td className="py-3.5 px-5">
-                    <div className="font-medium text-white">{rule.name}</div>
-                    <div className="text-xs font-mono text-slate-400 mt-0.5">{rule.id}</div>
-                  </td>
-                  <td className="py-3.5 px-4 text-slate-300 whitespace-nowrap">{formatPlatform(rule.platform)}</td>
-                  <td className="py-3.5 px-4 text-slate-300">{rule.category}</td>
-                  <td className="py-3.5 px-4 text-slate-300 capitalize">{rule.defaultSeverity.toLowerCase()}</td>
-                  <td className="py-3.5 px-5 text-slate-400 whitespace-nowrap">
-                    {(rule.findingKind || 'store_policy').replace('_', ' ')}
-                  </td>
-                </tr>
-              ))}
-              {filteredRules.length === 0 && (
+        <div className="surface-card rounded-2xl overflow-hidden">
+          <div className="divide-y divide-slate-500/10 md:hidden">
+            {filteredRules.map((rule) => (
+              <div key={rule.id} className="p-4 space-y-2">
+                <div className="font-medium text-white text-sm">{rule.name}</div>
+                <div className="text-xs font-mono text-slate-400 break-all">{rule.id}</div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300 pt-1">
+                  <span>{formatPlatform(rule.platform)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{rule.category}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="capitalize">{rule.defaultSeverity.toLowerCase()}</span>
+                </div>
+              </div>
+            ))}
+            {filteredRules.length === 0 && (
+              <div className="py-8 text-center text-sm text-slate-400">No rules match your search.</div>
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-500/15 text-xs text-slate-400">
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-400">No rules match your search.</td>
+                  <th className="py-3.5 px-5 font-medium">Rule</th>
+                  <th className="py-3.5 px-4 font-medium">Platform</th>
+                  <th className="py-3.5 px-4 font-medium">Category</th>
+                  <th className="py-3.5 px-4 font-medium">Severity</th>
+                  <th className="py-3.5 px-5 font-medium">Kind</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-500/10">
+                {filteredRules.map((rule) => (
+                  <tr key={rule.id} className="hover:bg-slate-800/25 transition-colors">
+                    <td className="py-3.5 px-5">
+                      <div className="font-medium text-white">{rule.name}</div>
+                      <div className="text-xs font-mono text-slate-400 mt-0.5">{rule.id}</div>
+                    </td>
+                    <td className="py-3.5 px-4 text-slate-300 whitespace-nowrap">{formatPlatform(rule.platform)}</td>
+                    <td className="py-3.5 px-4 text-slate-300">{rule.category}</td>
+                    <td className="py-3.5 px-4 text-slate-300 capitalize">{rule.defaultSeverity.toLowerCase()}</td>
+                    <td className="py-3.5 px-5 text-slate-400 whitespace-nowrap">
+                      {(rule.findingKind || 'store_policy').replace('_', ' ')}
+                    </td>
+                  </tr>
+                ))}
+                {filteredRules.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-slate-400">No rules match your search.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

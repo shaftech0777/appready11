@@ -44,6 +44,7 @@ export interface AppConfig {
   port: number;
   databaseMode: 'demo' | 'supabase';
   supabaseUrl: string;
+  supabaseHost: string;
   supabaseAnonKey: string;
   supabaseServiceRoleKey: string;
   groqApiKey: string;
@@ -81,6 +82,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       ? 'configured'
       : 'missing_key';
 
+  let supabaseHost = '';
   // Fail safely in supabase mode: never silently fall back to local JSON persistence
   if (raw.DATABASE_MODE === 'supabase') {
     const missing: string[] = [];
@@ -97,6 +99,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       if (u.protocol !== 'https:' && raw.NODE_ENV === 'production') {
         throw new Error('SUPABASE_URL must use HTTPS in production.');
       }
+      supabaseHost = u.host;
     } catch (err) {
       throw new Error(
         err instanceof Error && err.message.includes('HTTPS')
@@ -121,6 +124,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     port: raw.PORT,
     databaseMode: raw.DATABASE_MODE,
     supabaseUrl: raw.SUPABASE_URL,
+    supabaseHost,
     supabaseAnonKey: raw.SUPABASE_ANON_KEY,
     supabaseServiceRoleKey: raw.SUPABASE_SERVICE_ROLE_KEY,
     groqApiKey: groqKeyValid ? raw.GROQ_API_KEY : '',
