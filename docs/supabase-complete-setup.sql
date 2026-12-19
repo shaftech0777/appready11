@@ -1,16 +1,18 @@
 -- ============================================================================
--- AppReady AI — Complete Non-Destructive Supabase Setup Script
+-- AppReady AI — Complete Non-Destructive Supabase Setup & Hardening Script
 -- ============================================================================
 -- Combines docs/supabase-schema.sql + docs/migrations/001_backend_stabilization.sql
--- into a single safe, idempotent script for the Supabase SQL Editor.
+-- with least-privilege RLS, column grants, and role-escalation protections.
 --
 -- Safety guarantees:
---   * Does NOT drop tables or delete existing user records.
---   * Safe to execute more than once.
---   * Keeps Row Level Security (RLS) ENABLED on all tables.
+--   * Does NOT drop tables, truncate, or delete existing user records.
+--   * Safe to execute more than once (idempotent).
+--   * Keeps Row Level Security (RLS) ENABLED on every table.
+--   * Prevents authenticated users from modifying profiles.role or non-editable fields.
+--   * Restricts write operations on system/backend-managed tables to service_role.
 --   * Restricts claim_next_assessment_job() RPC strictly to service_role.
+--   * Seeds public.policies with ON CONFLICT DO NOTHING (preserves existing rows).
 --   * Backfills public.profiles for any existing auth.users rows.
---   * Seeds public.policies with AppReady AI's reference catalog idempotently.
 --   * Reloads the PostgREST schema cache at the end.
 -- ============================================================================
 
@@ -227,6 +229,13 @@ alter table public.assessments
   add column if not exists evidence_json jsonb not null default '[]'::jsonb,
   add column if not exists findings_json jsonb not null default '[]'::jsonb;
 
+-- Ensure assessments.job_status permits GENERATING_EXPLANATIONS on older schemas
+alter table public.assessments
+  drop constraint if exists assessments_job_status_check;
+alter table public.assessments
+  add constraint assessments_job_status_check
+  check (job_status in ('PENDING','VALIDATING','QUEUED','ANALYZING','EVALUATING','GENERATING_EXPLANATIONS','GENERATING_REPORT','COMPLETED','FAILED'));
+
 -- 3. Durable job queue, AI explanations audit & report metadata --------------
 create table if not exists public.assessment_jobs (
   id uuid primary key default gen_random_uuid(),
@@ -246,6 +255,12 @@ create table if not exists public.assessment_jobs (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.assessment_jobs
+  drop constraint if exists assessment_jobs_status_check;
+alter table public.assessment_jobs
+  add constraint assessment_jobs_status_check
+  check (status in ('PENDING','VALIDATING','QUEUED','ANALYZING','EVALUATING','GENERATING_EXPLANATIONS','GENERATING_REPORT','COMPLETED','FAILED'));
 
 create table if not exists public.assessment_explanations (
   id uuid primary key default gen_random_uuid(),
@@ -290,7 +305,7 @@ create index if not exists idx_assessment_jobs_owner on public.assessment_jobs (
 create index if not exists idx_assessment_explanations_asm on public.assessment_explanations (assessment_id, generated_at desc);
 create index if not exists idx_assessment_reports_asm on public.assessment_reports (assessment_id, generated_at desc);
 
--- 5. Profile sync trigger + safe backfill for existing Auth users ------------
+-- 5. Profile sync trigger, role protection & safe auth.users backfill --------
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -318,6 +333,30 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Defense-in-depth: block any direct anon/authenticated attempt to escalate profiles.role
+create or replace function public.protect_profile_role()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if current_user in ('anon', 'authenticated') then
+    if tg_op = 'INSERT' then
+      new.role := 'developer';
+    elsif tg_op = 'UPDATE' and new.role is distinct from old.role then
+      raise exception 'Modifying profiles.role is restricted to trusted server-side operations.'
+        using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_protect_profile_role on public.profiles;
+create trigger trg_protect_profile_role
+  before insert or update on public.profiles
+  for each row execute function public.protect_profile_role();
 
 insert into public.profiles (id, email, display_name, role)
 select
@@ -371,10 +410,7 @@ begin
 end;
 $$;
 
-revoke all on function public.claim_next_assessment_job(text, integer) from public;
-grant execute on function public.claim_next_assessment_job(text, integer) to service_role;
-
--- 7. Seed public.policies reference catalog (idempotent) ---------------------
+-- 7. Seed public.policies reference catalog (non-overwriting / idempotent) ---
 insert into public.policies (id, store, title, category, official_url, verification_status)
 values
   ('gp-user-data-privacy', 'google_play', 'Google Play — User Data & Privacy Policy', 'Privacy & Data', 'https://support.google.com/googleplay/android-developer/', 'OFFICIAL_URL_MAPPED'),
@@ -389,12 +425,7 @@ values
   ('apple-ats-security', 'apple_app_store', 'Apple App Store — App Transport Security (ATS)', 'Security', 'https://developer.apple.com/app-store/review/guidelines/', 'OFFICIAL_URL_MAPPED'),
   ('apple-att-payments-ugc', 'apple_app_store', 'Apple App Store — Tracking, Payments & UGC Safety', 'Content & Safety', 'https://developer.apple.com/app-store/review/guidelines/', 'OFFICIAL_URL_MAPPED'),
   ('appready-internal-disclaimer', 'appready_internal', 'AppReady AI — Assessment Scope & Disclaimer', 'Internal Standard', 'https://support.google.com/googleplay/android-developer/', 'INTERNAL_STANDARD')
-on conflict (id) do update set
-  store = excluded.store,
-  title = excluded.title,
-  category = excluded.category,
-  official_url = excluded.official_url,
-  verification_status = excluded.verification_status;
+on conflict (id) do nothing;
 
 -- 8. Row Level Security (strictly enabled on every table) --------------------
 alter table public.profiles enable row level security;
@@ -416,79 +447,102 @@ alter table public.assessment_jobs enable row level security;
 alter table public.assessment_explanations enable row level security;
 alter table public.assessment_reports enable row level security;
 
--- Reference catalogs (read-only)
+-- Reference catalogs (read-only for anon/authenticated; writes via service_role only)
 drop policy if exists "Public read policies" on public.policies;
-create policy "Public read policies" on public.policies for select using (true);
+create policy "Public read policies"
+  on public.policies for select
+  to anon, authenticated
+  using (true);
 
 drop policy if exists "Public read policy versions" on public.policy_versions;
-create policy "Public read policy versions" on public.policy_versions for select using (true);
+create policy "Public read policy versions"
+  on public.policy_versions for select
+  to anon, authenticated
+  using (true);
 
 drop policy if exists "Public read policy sources" on public.policy_sources;
-create policy "Public read policy sources" on public.policy_sources for select using (true);
+create policy "Public read policy sources"
+  on public.policy_sources for select
+  to anon, authenticated
+  using (true);
 
 drop policy if exists "Public read questionnaire questions" on public.questionnaire_questions;
-create policy "Public read questionnaire questions" on public.questionnaire_questions for select using (true);
+create policy "Public read questionnaire questions"
+  on public.questionnaire_questions for select
+  to anon, authenticated
+  using (true);
 
 drop policy if exists "Public read questionnaire options" on public.questionnaire_options;
-create policy "Public read questionnaire options" on public.questionnaire_options for select using (true);
+create policy "Public read questionnaire options"
+  on public.questionnaire_options for select
+  to anon, authenticated
+  using (true);
 
--- User-owned tables
+-- Drop overly broad legacy FOR ALL policies if present from earlier setups
 drop policy if exists "Users manage own profile" on public.profiles;
-create policy "Users manage own profile"
-  on public.profiles for all
+drop policy if exists "Users manage own applications" on public.applications;
+drop policy if exists "Users manage own application platforms" on public.application_platforms;
+drop policy if exists "Users manage own questionnaire answers" on public.questionnaire_answers;
+
+-- Profiles: authenticated users may read and update only their own non-privileged fields
+drop policy if exists "Users read own profile" on public.profiles;
+create policy "Users read own profile"
+  on public.profiles for select
+  to authenticated
+  using (auth.uid() = id);
+
+drop policy if exists "Users update own profile" on public.profiles;
+create policy "Users update own profile"
+  on public.profiles for update
+  to authenticated
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
-drop policy if exists "Users manage own applications" on public.applications;
-create policy "Users manage own applications"
-  on public.applications for all
-  using (auth.uid() = owner_id)
-  with check (auth.uid() = owner_id);
+-- User-owned workspace tables: backend performs all mutations via service_role;
+-- authenticated policies enforce strict ownership isolation on reads.
+drop policy if exists "Users read own applications" on public.applications;
+create policy "Users read own applications"
+  on public.applications for select
+  to authenticated
+  using (auth.uid() = owner_id);
 
-drop policy if exists "Users manage own application platforms" on public.application_platforms;
-create policy "Users manage own application platforms"
-  on public.application_platforms for all
+drop policy if exists "Users read own application platforms" on public.application_platforms;
+create policy "Users read own application platforms"
+  on public.application_platforms for select
+  to authenticated
   using (exists (
     select 1 from public.applications a
     where a.id = application_platforms.application_id and a.owner_id = auth.uid()
   ));
 
-drop policy if exists "Users manage own questionnaire answers" on public.questionnaire_answers;
-create policy "Users manage own questionnaire answers"
-  on public.questionnaire_answers for all
-  using (exists (
-    select 1 from public.applications a
-    where a.id = questionnaire_answers.application_id and a.owner_id = auth.uid()
-  ));
-
-drop policy if exists "Users read own assessments" on public.assessments;
-create policy "Users read own assessments"
-  on public.assessments for select
-  using (owner_id = auth.uid() or exists (
-    select 1 from public.applications a
-    where a.id = assessments.application_id and a.owner_id = auth.uid()
-  ));
-
-drop policy if exists "Users read own assessment findings" on public.assessment_findings;
-create policy "Users read own assessment findings"
-  on public.assessment_findings for select
-  using (exists (
-    select 1 from public.assessments ast
-    join public.applications a on a.id = ast.application_id
-    where ast.id = assessment_findings.assessment_id and a.owner_id = auth.uid()
-  ));
+drop policy if exists "Users read own questionnaire answers" on public.questionnaire_answers;
+create policy "Users read own questionnaire answers"
+  on public.questionnaire_answers for select
+  to authenticated
+  using (
+    (owner_id is null or owner_id = auth.uid())
+    and exists (
+      select 1 from public.applications a
+      where a.id = questionnaire_answers.application_id and a.owner_id = auth.uid()
+    )
+  );
 
 drop policy if exists "Users read own repositories" on public.repository_submissions;
 create policy "Users read own repositories"
   on public.repository_submissions for select
-  using (exists (
-    select 1 from public.applications a
-    where a.id = repository_submissions.application_id and a.owner_id = auth.uid()
-  ));
+  to authenticated
+  using (
+    (owner_id is null or owner_id = auth.uid())
+    and exists (
+      select 1 from public.applications a
+      where a.id = repository_submissions.application_id and a.owner_id = auth.uid()
+    )
+  );
 
 drop policy if exists "Users read own scan jobs" on public.scan_jobs;
 create policy "Users read own scan jobs"
   on public.scan_jobs for select
+  to authenticated
   using (exists (
     select 1 from public.applications a
     where a.id = scan_jobs.application_id and a.owner_id = auth.uid()
@@ -497,47 +551,121 @@ create policy "Users read own scan jobs"
 drop policy if exists "Users read own scan findings" on public.scan_findings;
 create policy "Users read own scan findings"
   on public.scan_findings for select
+  to authenticated
   using (exists (
     select 1 from public.scan_jobs sj
     join public.applications a on a.id = sj.application_id
     where sj.id = scan_findings.scan_job_id and a.owner_id = auth.uid()
   ));
 
+drop policy if exists "Users read own assessments" on public.assessments;
+create policy "Users read own assessments"
+  on public.assessments for select
+  to authenticated
+  using (
+    (owner_id is null or owner_id = auth.uid())
+    and exists (
+      select 1 from public.applications a
+      where a.id = assessments.application_id and a.owner_id = auth.uid()
+    )
+  );
+
+drop policy if exists "Users read own assessment findings" on public.assessment_findings;
+create policy "Users read own assessment findings"
+  on public.assessment_findings for select
+  to authenticated
+  using (exists (
+    select 1 from public.assessments ast
+    join public.applications a on a.id = ast.application_id
+    where ast.id = assessment_findings.assessment_id and a.owner_id = auth.uid()
+  ));
+
+drop policy if exists "Users read own assessment jobs" on public.assessment_jobs;
+create policy "Users read own assessment jobs"
+  on public.assessment_jobs for select
+  to authenticated
+  using (
+    owner_id = auth.uid()
+    and exists (
+      select 1 from public.applications a
+      where a.id = assessment_jobs.application_id and a.owner_id = auth.uid()
+    )
+  );
+
+drop policy if exists "Users read own assessment explanations" on public.assessment_explanations;
+create policy "Users read own assessment explanations"
+  on public.assessment_explanations for select
+  to authenticated
+  using (exists (
+    select 1 from public.assessments a
+    join public.applications app on app.id = a.application_id
+    where a.id = assessment_explanations.assessment_id
+      and (a.owner_id is null or a.owner_id = auth.uid())
+      and app.owner_id = auth.uid()
+  ));
+
+drop policy if exists "Users read own assessment reports" on public.assessment_reports;
+create policy "Users read own assessment reports"
+  on public.assessment_reports for select
+  to authenticated
+  using (owner_id = auth.uid());
+
 drop policy if exists "Users read own reports" on public.reports;
 create policy "Users read own reports"
   on public.reports for select
+  to authenticated
   using (exists (
     select 1 from public.assessments ast
     join public.applications a on a.id = ast.application_id
     where ast.id = reports.assessment_id and a.owner_id = auth.uid()
   ));
 
-drop policy if exists "Users read own assessment jobs" on public.assessment_jobs;
-create policy "Users read own assessment jobs"
-  on public.assessment_jobs for select
-  using (owner_id = auth.uid());
+-- 9. Least-privilege table, column, sequence & RPC grants -------------------
+-- Note: Supabase default privileges often grant table/function access to anon and
+-- authenticated on creation; revoke first and grant only what is actually used.
+grant usage on schema public to anon, authenticated, service_role;
 
-drop policy if exists "Users read own assessment explanations" on public.assessment_explanations;
-create policy "Users read own assessment explanations"
-  on public.assessment_explanations for select
-  using (exists (
-    select 1 from public.assessments a
-    where a.id = assessment_explanations.assessment_id
-      and (a.owner_id = auth.uid() or exists (
-        select 1 from public.applications app
-        where app.id = a.application_id and app.owner_id = auth.uid()
-      ))
-  ));
+revoke all on all tables in schema public from public, anon, authenticated;
+revoke all on all sequences in schema public from public, anon, authenticated;
 
-drop policy if exists "Users read own assessment reports" on public.assessment_reports;
-create policy "Users read own assessment reports"
-  on public.assessment_reports for select
-  using (owner_id = auth.uid());
+-- Public read-only reference catalogs
+grant select on table
+  public.policies,
+  public.policy_versions,
+  public.policy_sources,
+  public.questionnaire_questions,
+  public.questionnaire_options
+to anon, authenticated;
 
--- 9. Explicit service_role grants for backend operations ---------------------
-grant usage on schema public to service_role;
+-- Authenticated profile read + safe column-scoped update (excludes role/email/id)
+grant select on table public.profiles to authenticated;
+grant update (display_name, updated_at) on table public.profiles to authenticated;
+
+-- Authenticated read-only access to own records (writes performed via backend service_role)
+grant select on table
+  public.applications,
+  public.application_platforms,
+  public.questionnaire_answers,
+  public.repository_submissions,
+  public.scan_jobs,
+  public.scan_findings,
+  public.assessments,
+  public.assessment_findings,
+  public.assessment_jobs,
+  public.assessment_explanations,
+  public.assessment_reports,
+  public.reports
+to authenticated;
+
+-- Full backend privileges for trusted server-side service_role
 grant all privileges on all tables in schema public to service_role;
 grant all privileges on all sequences in schema public to service_role;
+
+-- Lock down trigger helpers and worker RPC from public/anon/authenticated
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.protect_profile_role() from public, anon, authenticated;
+revoke all on function public.claim_next_assessment_job(text, integer) from public, anon, authenticated;
+grant execute on function public.claim_next_assessment_job(text, integer) to service_role;
 
 -- 10. Migration version tracking & PostgREST schema reload -------------------
 create table if not exists public.schema_migrations (
@@ -545,9 +673,13 @@ create table if not exists public.schema_migrations (
   applied_at timestamptz not null default now()
 );
 alter table public.schema_migrations enable row level security;
+revoke all on table public.schema_migrations from public, anon, authenticated;
+grant all privileges on table public.schema_migrations to service_role;
 
 insert into public.schema_migrations (version)
-values ('001_backend_stabilization')
+values
+  ('001_backend_stabilization'),
+  ('002_rls_role_hardening')
 on conflict (version) do nothing;
 
 notify pgrst, 'reload schema';

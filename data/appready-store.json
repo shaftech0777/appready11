@@ -4,7 +4,7 @@
     "email": "developer@appready.local",
     "displayName": "Demo Developer",
     "role": "demo_guest",
-    "createdAt": "2026-12-12T17:57:39.356Z"
+    "createdAt": "2026-12-12T18:11:03.305Z"
   },
   "applications": [
     {
@@ -18,9 +18,9 @@
       "isDemoSample": true,
       "latestRiskLevel": "CRITICAL",
       "latestAssessmentId": "asm-android-fieldpulse",
-      "questionnaireCompletedAt": "2026-12-18T23:57:39.356Z",
-      "createdAt": "2026-12-18T23:57:39.356Z",
-      "updatedAt": "2026-12-18T23:57:41.756Z"
+      "questionnaireCompletedAt": "2026-12-19T00:11:03.305Z",
+      "createdAt": "2026-12-19T00:11:03.305Z",
+      "updatedAt": "2026-12-19T00:11:05.705Z"
     },
     {
       "id": "app-ios-quietnote",
@@ -33,9 +33,9 @@
       "isDemoSample": true,
       "latestRiskLevel": "HIGH",
       "latestAssessmentId": "asm-ios-quietnote",
-      "questionnaireCompletedAt": "2026-12-19T08:57:39.356Z",
-      "createdAt": "2026-12-19T08:57:39.356Z",
-      "updatedAt": "2026-12-19T08:57:41.756Z"
+      "questionnaireCompletedAt": "2026-12-19T09:11:03.305Z",
+      "createdAt": "2026-12-19T09:11:03.305Z",
+      "updatedAt": "2026-12-19T09:11:05.705Z"
     },
     {
       "id": "app-flutter-clean",
@@ -48,9 +48,9 @@
       "isDemoSample": true,
       "latestRiskLevel": "LOW",
       "latestAssessmentId": "asm-flutter-clean",
-      "questionnaireCompletedAt": "2026-12-19T14:57:39.356Z",
-      "createdAt": "2026-12-19T14:57:39.356Z",
-      "updatedAt": "2026-12-19T14:57:41.756Z"
+      "questionnaireCompletedAt": "2026-12-19T15:11:03.305Z",
+      "createdAt": "2026-12-19T15:11:03.305Z",
+      "updatedAt": "2026-12-19T15:11:05.705Z"
     }
   ],
   "questionnaireSubmissions": [
@@ -84,7 +84,7 @@
         "uses_third_party_sdks": "partial",
         "uses_https_only": "mixed"
       },
-      "submittedAt": "2026-12-18T23:57:39.356Z"
+      "submittedAt": "2026-12-19T00:11:03.305Z"
     },
     {
       "id": "qsub-ios-quietnote",
@@ -117,7 +117,7 @@
         "uses_third_party_sdks": "partial",
         "uses_https_only": "yes"
       },
-      "submittedAt": "2026-12-19T08:57:39.356Z"
+      "submittedAt": "2026-12-19T09:11:03.305Z"
     },
     {
       "id": "qsub-flutter-clean",
@@ -141,7 +141,7 @@
         "uses_third_party_sdks": "yes_documented",
         "uses_https_only": "yes"
       },
-      "submittedAt": "2026-12-19T14:57:39.356Z"
+      "submittedAt": "2026-12-19T15:11:03.305Z"
     }
   ],
   "repositorySubmissions": [
@@ -214,7 +214,7 @@
           "content": "package com.sample.fieldpulse\n\nclass SyncClient {\n  private val legacyEndpoint = \"http://api.fieldpulse.example/v1/sync\"\n  fun configureWebView(settings: WebSettings) {\n    settings.javaScriptEnabled = true\n    settings.allowFileAccess = true\n  }\n}\n"
         }
       ],
-      "createdAt": "2026-12-18T23:57:39.356Z"
+      "createdAt": "2026-12-19T00:11:03.305Z"
     },
     {
       "id": "repo-ios-quietnote",
@@ -286,7 +286,7 @@
           "content": "import AVFoundation\nclass JournalCamera {\n  func checkAccess() {\n    let status = AVCaptureDevice.authorizationStatus(for: .video)\n    print(status)\n  }\n}\n"
         }
       ],
-      "createdAt": "2026-12-19T08:57:39.356Z"
+      "createdAt": "2026-12-19T09:11:03.305Z"
     },
     {
       "id": "repo-flutter-clean",
@@ -370,7 +370,7 @@
           "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\">\n<dict>\n  <key>NSPrivacyTracking</key>\n  <false/>\n  <key>NSPrivacyAccessedAPITypes</key>\n  <array>\n    <dict>\n      <key>NSPrivacyAccessedAPIType</key>\n      <string>NSPrivacyAccessedAPICategoryFileTimestamp</string>\n    </dict>\n  </array>\n</dict>\n</plist>\n"
         }
       ],
-      "createdAt": "2026-12-19T14:57:39.356Z"
+      "createdAt": "2026-12-19T15:11:03.305Z"
     }
   ],
   "assessments": [
@@ -390,47 +390,47 @@
         {
           "status": "PENDING",
           "label": "Submission received",
-          "timestamp": "2026-12-18T23:57:39.356Z"
+          "timestamp": "2026-12-19T00:11:03.305Z"
         },
         {
           "status": "VALIDATING",
           "label": "Input and archive validated",
-          "timestamp": "2026-12-18T23:57:39.356Z"
+          "timestamp": "2026-12-19T00:11:03.305Z"
         },
         {
           "status": "QUEUED",
           "label": "Queued for static analysis",
-          "timestamp": "2026-12-18T23:57:39.356Z"
+          "timestamp": "2026-12-19T00:11:03.305Z"
         },
         {
           "status": "ANALYZING",
           "label": "Extracted 17 evidence items",
-          "timestamp": "2026-12-18T23:57:41.756Z"
+          "timestamp": "2026-12-19T00:11:05.705Z"
         },
         {
           "status": "EVALUATING",
           "label": "Evaluated 12 deterministic rules",
-          "timestamp": "2026-12-18T23:57:41.756Z"
+          "timestamp": "2026-12-19T00:11:05.705Z"
         },
         {
           "status": "GENERATING_REPORT",
           "label": "Compiled readiness summary",
-          "timestamp": "2026-12-18T23:57:41.756Z"
+          "timestamp": "2026-12-19T00:11:05.705Z"
         },
         {
           "status": "COMPLETED",
           "label": "Assessment completed",
-          "timestamp": "2026-12-18T23:57:41.756Z"
+          "timestamp": "2026-12-19T00:11:05.705Z"
         }
       ],
       "isDemoSample": true,
       "evidence": [
         {
-          "id": "ev-and-bcca7e19",
+          "id": "ev-and-297a47c2",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "permissions",
           "filePath": "app/src/main/AndroidManifest.xml",
           "lineNumber": 2,
@@ -441,11 +441,11 @@
           "context": "<uses-permission android:name=\"android.permission.INTERNET\" />"
         },
         {
-          "id": "ev-and-0a5bd3d2",
+          "id": "ev-and-26f76f1b",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "permissions",
           "filePath": "app/src/main/AndroidManifest.xml",
           "lineNumber": 3,
@@ -456,11 +456,11 @@
           "context": "<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />"
         },
         {
-          "id": "ev-and-e6740957",
+          "id": "ev-and-012e63c1",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "permissions",
           "filePath": "app/src/main/AndroidManifest.xml",
           "lineNumber": 4,
@@ -471,11 +471,11 @@
           "context": "<uses-permission android:name=\"android.permission.ACCESS_BACKGROUND_LOCATION\" />"
         },
         {
-          "id": "ev-and-02a7166b",
+          "id": "ev-and-8a087421",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "permissions",
           "filePath": "app/src/main/AndroidManifest.xml",
           "lineNumber": 5,
@@ -486,11 +486,11 @@
           "context": "<uses-permission android:name=\"android.permission.CAMERA\" />"
         },
         {
-          "id": "ev-and-163e9fa4",
+          "id": "ev-and-1ae3a416",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "permissions",
           "filePath": "app/src/main/AndroidManifest.xml",
           "lineNumber": 6,
@@ -501,11 +501,11 @@
           "context": "<uses-permission android:name=\"com.google.android.gms.permission.AD_ID\" />"
         },
         {
-          "id": "ev-and-13213af4",
+          "id": "ev-and-e7a42143",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "security",
           "filePath": "app/src/main/AndroidManifest.xml",
           "lineNumber": 10,
@@ -516,11 +516,11 @@
           "context": "android:debuggable=\"true\" (Note: manifest alone does not verify final Gradle release build merge.)"
         },
         {
-          "id": "ev-and-49bd13a0",
+          "id": "ev-and-9d95e50e",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "security",
           "filePath": "app/src/main/AndroidManifest.xml",
           "lineNumber": 12,
@@ -531,11 +531,11 @@
           "context": "android:usesCleartextTraffic=\"true\""
         },
         {
-          "id": "ev-and-e34d85ca",
+          "id": "ev-and-a3b2d7f5",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "security",
           "filePath": "app/src/main/AndroidManifest.xml",
           "lineNumber": 11,
@@ -546,11 +546,11 @@
           "context": "android:allowBackup=\"true\""
         },
         {
-          "id": "ev-and-3031f67d",
+          "id": "ev-and-2e11c48f",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "manifest",
           "filePath": "app/src/main/AndroidManifest.xml",
           "lineNumber": 13,
@@ -561,11 +561,11 @@
           "context": "android:exported=\"true\" on activity (.MainActivity)"
         },
         {
-          "id": "ev-and-2fdefa9c",
+          "id": "ev-and-13f72dfd",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "manifest",
           "filePath": "app/src/main/AndroidManifest.xml",
           "lineNumber": 19,
@@ -576,11 +576,11 @@
           "context": "android:exported=\"true\" on receiver (.SyncReceiver)"
         },
         {
-          "id": "ev-and-ea4fcbc0",
+          "id": "ev-and-7080f5d1",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "manifest",
           "filePath": "app/build.gradle.kts",
           "lineNumber": 13,
@@ -591,11 +591,11 @@
           "context": "targetSdk = 33"
         },
         {
-          "id": "ev-and-1fb94b1a",
+          "id": "ev-and-369a80e2",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "manifest",
           "filePath": "app/build.gradle.kts",
           "lineNumber": 12,
@@ -606,11 +606,11 @@
           "context": "minSdk = 24"
         },
         {
-          "id": "ev-and-4df13f23",
+          "id": "ev-and-b4e0a402",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "sdk_dependency",
           "filePath": "app/build.gradle.kts",
           "lineNumber": 20,
@@ -621,11 +621,11 @@
           "context": "com.google.firebase:firebase-analytics"
         },
         {
-          "id": "ev-and-0c6b5221",
+          "id": "ev-and-1dc322a0",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "sdk_dependency",
           "filePath": "app/build.gradle.kts",
           "lineNumber": 21,
@@ -636,11 +636,11 @@
           "context": "com.google.android.gms:play-services-ads"
         },
         {
-          "id": "ev-and-d72ddccb",
+          "id": "ev-and-198755eb",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "security",
           "filePath": "app/src/main/java/com/sample/fieldpulse/SyncClient.kt",
           "lineNumber": 6,
@@ -651,11 +651,11 @@
           "context": "javaScriptEnabled = true"
         },
         {
-          "id": "ev-and-2b06a219",
+          "id": "ev-and-ac143794",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "security",
           "filePath": "app/src/main/java/com/sample/fieldpulse/SyncClient.kt",
           "lineNumber": 7,
@@ -666,11 +666,11 @@
           "context": "allowFileAccess = true"
         },
         {
-          "id": "ev-and-8ce3f634",
+          "id": "ev-and-ed4a512a",
           "applicationId": "app-android-fieldpulse",
           "submissionId": "repo-android-fieldpulse",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.356Z",
+          "collectedAt": "2026-12-19T18:11:03.305Z",
           "category": "security",
           "filePath": "app/src/main/java/com/sample/fieldpulse/SyncClient.kt",
           "lineNumber": 4,
@@ -683,7 +683,7 @@
       ],
       "findings": [
         {
-          "id": "fnd-xp-privacy-policy-001-1c45",
+          "id": "fnd-xp-privacy-policy-001-a9f0",
           "ruleId": "XP-PRIVACY-POLICY-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -711,10 +711,10 @@
             "policyVersionNote": "Mapped to official Play Console Help Center root; exact policy text not scraped automatically."
           },
           "remediationGuidance": "Host a clear privacy policy covering collected data types, third-party sharing, and retention. Link it in both store metadata and inside the app settings menu.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         },
         {
-          "id": "fnd-xp-account-deletion-001-5ab7",
+          "id": "fnd-xp-account-deletion-001-8ef3",
           "ruleId": "XP-ACCOUNT-DELETION-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -742,10 +742,10 @@
             "policyVersionNote": "Mapped to official Play Console Help Center; confirm exact exemptions directly with Google Play."
           },
           "remediationGuidance": "Implement a discoverable in-app option to delete the user account and associated data, plus a web deletion request URL for Google Play Console declarations.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         },
         {
-          "id": "fnd-xp-sdk-disclosure-001-6aac",
+          "id": "fnd-xp-sdk-disclosure-001-3e24",
           "ruleId": "XP-SDK-DISCLOSURE-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -759,8 +759,8 @@
           "confidence": "HIGH",
           "reason": "Detected 2 third-party SDK indicator(s) (Firebase Analytics, Google Mobile Ads (AdMob)), and SDK data disclosures are not marked fully documented.",
           "evidenceIds": [
-            "ev-and-4df13f23",
-            "ev-and-0c6b5221"
+            "ev-and-b4e0a402",
+            "ev-and-1dc322a0"
           ],
           "evidenceLocations": [
             {
@@ -789,10 +789,10 @@
             "policyVersionNote": "Mapped to official Play Console Help Center root; exact policy text not scraped automatically."
           },
           "remediationGuidance": "Audit every analytics, ads, crash reporting, and attribution SDK dependency and mirror their collected data types in Play Data Safety and Apple App Privacy labels.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         },
         {
-          "id": "fnd-xp-ugc-moderation-001-be9e",
+          "id": "fnd-xp-ugc-moderation-001-d422",
           "ruleId": "XP-UGC-MODERATION-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -820,10 +820,10 @@
             "policyVersionNote": "Verify regional billing exceptions and Families Self-Certified SDK list in Play Console."
           },
           "remediationGuidance": "Add in-app content reporting, user blocking, and clear moderation terms of use for any social or UGC features.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         },
         {
-          "id": "fnd-xp-payments-001-db21",
+          "id": "fnd-xp-payments-001-df23",
           "ruleId": "XP-PAYMENTS-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -851,10 +851,10 @@
             "policyVersionNote": "Confirm region-specific storefront rules directly in Apple Developer docs."
           },
           "remediationGuidance": "Use official Store In-App Purchase / Google Play Billing APIs for digital goods unless you qualify for a documented regional or category exemption.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         },
         {
-          "id": "fnd-xp-children-audience-001-7414",
+          "id": "fnd-xp-children-audience-001-3a34",
           "ruleId": "XP-CHILDREN-AUDIENCE-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -882,10 +882,10 @@
             "policyVersionNote": "Verify regional billing exceptions and Families Self-Certified SDK list in Play Console."
           },
           "remediationGuidance": "If children are included in your target audience, remove non-certified ad/tracking SDKs, verify parental gates, and review Families / Kids Category policies.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         },
         {
-          "id": "fnd-and-debuggable-001-df4a",
+          "id": "fnd-and-debuggable-001-49ba",
           "ruleId": "AND-DEBUGGABLE-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -899,7 +899,7 @@
           "confidence": "HIGH",
           "reason": "AndroidManifest.xml explicitly sets android:debuggable=\"true\". Production builds must never be debuggable.",
           "evidenceIds": [
-            "ev-and-13213af4"
+            "ev-and-e7a42143"
           ],
           "evidenceLocations": [
             {
@@ -922,10 +922,10 @@
             "policyVersionNote": "Technical baseline derived from Android security configuration indicators."
           },
           "remediationGuidance": "Remove android:debuggable=\"true\" from AndroidManifest.xml so Gradle manages debuggable builds automatically and release APKs/AABs remain non-debuggable.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         },
         {
-          "id": "fnd-and-cleartext-001-3510",
+          "id": "fnd-and-cleartext-001-5688",
           "ruleId": "AND-CLEARTEXT-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -939,7 +939,7 @@
           "confidence": "HIGH",
           "reason": "Unencrypted HTTP cleartext traffic is explicitly permitted in Android configuration.",
           "evidenceIds": [
-            "ev-and-49bd13a0"
+            "ev-and-9d95e50e"
           ],
           "evidenceLocations": [
             {
@@ -962,10 +962,10 @@
             "policyVersionNote": "Technical baseline derived from Android security configuration indicators."
           },
           "remediationGuidance": "Disable cleartext traffic in production builds (android:usesCleartextTraffic=\"false\") and enforce HTTPS/TLS in network_security_config.xml.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         },
         {
-          "id": "fnd-and-sensitive-perms-001-5fa7",
+          "id": "fnd-and-sensitive-perms-001-085f",
           "ruleId": "AND-SENSITIVE-PERMS-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -979,10 +979,10 @@
           "confidence": "HIGH",
           "reason": "ACCESS_BACKGROUND_LOCATION is declared in AndroidManifest.xml without a core-feature justification in the questionnaire.",
           "evidenceIds": [
-            "ev-and-e6740957",
-            "ev-and-0a5bd3d2",
-            "ev-and-02a7166b",
-            "ev-and-163e9fa4"
+            "ev-and-012e63c1",
+            "ev-and-26f76f1b",
+            "ev-and-8a087421",
+            "ev-and-1ae3a416"
           ],
           "evidenceLocations": [
             {
@@ -1023,10 +1023,10 @@
             "policyVersionNote": "Confirm current declaration forms inside Google Play Console."
           },
           "remediationGuidance": "Remove unused permissions. For required sensitive permissions (location, camera, mic, SMS, contacts), provide clear prominent disclosure and complete Play Console declarations.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         },
         {
-          "id": "fnd-and-exported-components-001-b83e",
+          "id": "fnd-and-exported-components-001-4a19",
           "ruleId": "AND-EXPORTED-COMPONENTS-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -1040,8 +1040,8 @@
           "confidence": "MEDIUM",
           "reason": "Found 2 components with android:exported=\"true\". Confirm only launcher or intentionally shared entry points are exported.",
           "evidenceIds": [
-            "ev-and-3031f67d",
-            "ev-and-2fdefa9c"
+            "ev-and-2e11c48f",
+            "ev-and-13f72dfd"
           ],
           "evidenceLocations": [
             {
@@ -1070,10 +1070,10 @@
             "policyVersionNote": "Technical baseline derived from Android security configuration indicators."
           },
           "remediationGuidance": "Confirm every exported component is strictly intentional and guarded by appropriate permissions; set android:exported=\"false\" for internal-only components.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         },
         {
-          "id": "fnd-and-target-sdk-001-a5cd",
+          "id": "fnd-and-target-sdk-001-295d",
           "ruleId": "AND-TARGET-SDK-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -1087,7 +1087,7 @@
           "confidence": "HIGH",
           "reason": "Detected targetSdk 33. Older target API levels frequently trigger Google Play submission blocks — verify the active requirement in Play Console.",
           "evidenceIds": [
-            "ev-and-ea4fcbc0"
+            "ev-and-7080f5d1"
           ],
           "evidenceLocations": [
             {
@@ -1110,10 +1110,10 @@
             "policyVersionNote": "Threshold year changes annually; verify current required API level in Play Console before submission."
           },
           "remediationGuidance": "Declare targetSdk in your app module build.gradle(.kts) and verify it meets Google Play’s current active API level requirement inside Play Console.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         },
         {
-          "id": "fnd-and-webview-001-c938",
+          "id": "fnd-and-webview-001-8ccc",
           "ruleId": "AND-WEBVIEW-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-android-fieldpulse",
@@ -1127,8 +1127,8 @@
           "confidence": "MEDIUM",
           "reason": "Detected both WebView JavaScript execution and file access enabled. Review carefully for untrusted content exposure.",
           "evidenceIds": [
-            "ev-and-d72ddccb",
-            "ev-and-2b06a219"
+            "ev-and-198755eb",
+            "ev-and-ac143794"
           ],
           "evidenceLocations": [
             {
@@ -1157,7 +1157,7 @@
             "policyVersionNote": "Technical baseline derived from Android security configuration indicators."
           },
           "remediationGuidance": "Keep allowFileAccess disabled unless explicitly needed, restrict loaded URLs to trusted HTTPS origins, and avoid exposing sensitive JS bridges.",
-          "evaluatedAt": "2026-12-19T17:57:39.357Z"
+          "evaluatedAt": "2026-12-19T18:11:03.306Z"
         }
       ],
       "missingInformation": [],
@@ -1185,8 +1185,8 @@
         "methodologyNote": "Deterministic rule classification: CRITICAL if any Critical check fails; HIGH if ≥2 High fails, 1 High fail, or ≥2 High Needs Review; MODERATE if any remaining Fail or Needs Review; INSUFFICIENT_EVIDENCE when source code is absent and unresolved items outweigh passes; LOW otherwise."
       },
       "aiExplanation": null,
-      "createdAt": "2026-12-18T23:57:39.356Z",
-      "completedAt": "2026-12-18T23:57:41.756Z"
+      "createdAt": "2026-12-19T00:11:03.305Z",
+      "completedAt": "2026-12-19T00:11:05.705Z"
     },
     {
       "id": "asm-ios-quietnote",
@@ -1204,47 +1204,47 @@
         {
           "status": "PENDING",
           "label": "Submission received",
-          "timestamp": "2026-12-19T08:57:39.356Z"
+          "timestamp": "2026-12-19T09:11:03.305Z"
         },
         {
           "status": "VALIDATING",
           "label": "Input and archive validated",
-          "timestamp": "2026-12-19T08:57:39.356Z"
+          "timestamp": "2026-12-19T09:11:03.305Z"
         },
         {
           "status": "QUEUED",
           "label": "Queued for static analysis",
-          "timestamp": "2026-12-19T08:57:39.356Z"
+          "timestamp": "2026-12-19T09:11:03.305Z"
         },
         {
           "status": "ANALYZING",
           "label": "Extracted 6 evidence items",
-          "timestamp": "2026-12-19T08:57:41.756Z"
+          "timestamp": "2026-12-19T09:11:05.705Z"
         },
         {
           "status": "EVALUATING",
           "label": "Evaluated 10 deterministic rules",
-          "timestamp": "2026-12-19T08:57:41.756Z"
+          "timestamp": "2026-12-19T09:11:05.705Z"
         },
         {
           "status": "GENERATING_REPORT",
           "label": "Compiled readiness summary",
-          "timestamp": "2026-12-19T08:57:41.756Z"
+          "timestamp": "2026-12-19T09:11:05.705Z"
         },
         {
           "status": "COMPLETED",
           "label": "Assessment completed",
-          "timestamp": "2026-12-19T08:57:41.756Z"
+          "timestamp": "2026-12-19T09:11:05.705Z"
         }
       ],
       "isDemoSample": true,
       "evidence": [
         {
-          "id": "ev-ios-423f82d5",
+          "id": "ev-ios-afa81d57",
           "applicationId": "app-ios-quietnote",
           "submissionId": "repo-ios-quietnote",
           "platform": "ios",
-          "collectedAt": "2026-12-19T17:57:39.357Z",
+          "collectedAt": "2026-12-19T18:11:03.306Z",
           "category": "permissions",
           "filePath": "QuietNote/Info.plist",
           "lineNumber": 6,
@@ -1255,11 +1255,11 @@
           "context": "<key>NSCameraUsageDescription</key>"
         },
         {
-          "id": "ev-ios-938813d4",
+          "id": "ev-ios-7cf04def",
           "applicationId": "app-ios-quietnote",
           "submissionId": "repo-ios-quietnote",
           "platform": "ios",
-          "collectedAt": "2026-12-19T17:57:39.357Z",
+          "collectedAt": "2026-12-19T18:11:03.306Z",
           "category": "security",
           "filePath": "QuietNote/Info.plist",
           "lineNumber": 10,
@@ -1270,11 +1270,11 @@
           "context": "NSAppTransportSecurity / NSAllowsArbitraryLoads"
         },
         {
-          "id": "ev-ios-0c157280",
+          "id": "ev-ios-fade3508",
           "applicationId": "app-ios-quietnote",
           "submissionId": "repo-ios-quietnote",
           "platform": "ios",
-          "collectedAt": "2026-12-19T17:57:39.357Z",
+          "collectedAt": "2026-12-19T18:11:03.306Z",
           "category": "missing_file",
           "key": "ios_privacy_manifest_missing",
           "value": "PrivacyInfo.xcprivacy not found",
@@ -1283,11 +1283,11 @@
           "context": "Static check could not find PrivacyInfo.xcprivacy. Note: presence/absence alone does not prove violation without checking Required Reason APIs."
         },
         {
-          "id": "ev-ios-f7441715",
+          "id": "ev-ios-ffd9c309",
           "applicationId": "app-ios-quietnote",
           "submissionId": "repo-ios-quietnote",
           "platform": "ios",
-          "collectedAt": "2026-12-19T17:57:39.357Z",
+          "collectedAt": "2026-12-19T18:11:03.306Z",
           "category": "sdk_dependency",
           "filePath": "Podfile",
           "lineNumber": 3,
@@ -1298,11 +1298,11 @@
           "context": "FirebaseAnalytics"
         },
         {
-          "id": "ev-ios-65a2d50e",
+          "id": "ev-ios-445628f5",
           "applicationId": "app-ios-quietnote",
           "submissionId": "repo-ios-quietnote",
           "platform": "ios",
-          "collectedAt": "2026-12-19T17:57:39.357Z",
+          "collectedAt": "2026-12-19T18:11:03.306Z",
           "category": "sdk_dependency",
           "filePath": "Podfile",
           "lineNumber": 4,
@@ -1313,11 +1313,11 @@
           "context": "Google-Mobile-Ads-SDK"
         },
         {
-          "id": "ev-ios-27b7e760",
+          "id": "ev-ios-52f75856",
           "applicationId": "app-ios-quietnote",
           "submissionId": "repo-ios-quietnote",
           "platform": "ios",
-          "collectedAt": "2026-12-19T17:57:39.357Z",
+          "collectedAt": "2026-12-19T18:11:03.306Z",
           "category": "permissions",
           "filePath": "QuietNote/JournalCamera.swift",
           "lineNumber": 4,
@@ -1329,7 +1329,7 @@
       ],
       "findings": [
         {
-          "id": "fnd-xp-privacy-policy-001-af36",
+          "id": "fnd-xp-privacy-policy-001-6eb8",
           "ruleId": "XP-PRIVACY-POLICY-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-ios-quietnote",
@@ -1357,10 +1357,10 @@
             "policyVersionNote": "Mapped to official Play Console Help Center root; exact policy text not scraped automatically."
           },
           "remediationGuidance": "Host a clear privacy policy covering collected data types, third-party sharing, and retention. Link it in both store metadata and inside the app settings menu.",
-          "evaluatedAt": "2026-12-19T17:57:39.358Z"
+          "evaluatedAt": "2026-12-19T18:11:03.307Z"
         },
         {
-          "id": "fnd-xp-account-deletion-001-5e7f",
+          "id": "fnd-xp-account-deletion-001-3606",
           "ruleId": "XP-ACCOUNT-DELETION-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-ios-quietnote",
@@ -1388,10 +1388,10 @@
             "policyVersionNote": "Mapped to official Play Console Help Center; confirm exact exemptions directly with Google Play."
           },
           "remediationGuidance": "Implement a discoverable in-app option to delete the user account and associated data, plus a web deletion request URL for Google Play Console declarations.",
-          "evaluatedAt": "2026-12-19T17:57:39.358Z"
+          "evaluatedAt": "2026-12-19T18:11:03.307Z"
         },
         {
-          "id": "fnd-xp-sdk-disclosure-001-11ff",
+          "id": "fnd-xp-sdk-disclosure-001-139d",
           "ruleId": "XP-SDK-DISCLOSURE-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-ios-quietnote",
@@ -1405,8 +1405,8 @@
           "confidence": "HIGH",
           "reason": "Detected 2 third-party SDK indicator(s) (Firebase Analytics, Google Mobile Ads (AdMob)), and SDK data disclosures are not marked fully documented.",
           "evidenceIds": [
-            "ev-ios-f7441715",
-            "ev-ios-65a2d50e"
+            "ev-ios-ffd9c309",
+            "ev-ios-445628f5"
           ],
           "evidenceLocations": [
             {
@@ -1435,10 +1435,10 @@
             "policyVersionNote": "Mapped to official Play Console Help Center root; exact policy text not scraped automatically."
           },
           "remediationGuidance": "Audit every analytics, ads, crash reporting, and attribution SDK dependency and mirror their collected data types in Play Data Safety and Apple App Privacy labels.",
-          "evaluatedAt": "2026-12-19T17:57:39.358Z"
+          "evaluatedAt": "2026-12-19T18:11:03.307Z"
         },
         {
-          "id": "fnd-xp-ugc-moderation-001-05de",
+          "id": "fnd-xp-ugc-moderation-001-7283",
           "ruleId": "XP-UGC-MODERATION-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-ios-quietnote",
@@ -1466,10 +1466,10 @@
             "policyVersionNote": "Verify regional billing exceptions and Families Self-Certified SDK list in Play Console."
           },
           "remediationGuidance": "Add in-app content reporting, user blocking, and clear moderation terms of use for any social or UGC features.",
-          "evaluatedAt": "2026-12-19T17:57:39.358Z"
+          "evaluatedAt": "2026-12-19T18:11:03.307Z"
         },
         {
-          "id": "fnd-xp-payments-001-e761",
+          "id": "fnd-xp-payments-001-9b68",
           "ruleId": "XP-PAYMENTS-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-ios-quietnote",
@@ -1497,10 +1497,10 @@
             "policyVersionNote": "Confirm region-specific storefront rules directly in Apple Developer docs."
           },
           "remediationGuidance": "Use official Store In-App Purchase / Google Play Billing APIs for digital goods unless you qualify for a documented regional or category exemption.",
-          "evaluatedAt": "2026-12-19T17:57:39.358Z"
+          "evaluatedAt": "2026-12-19T18:11:03.307Z"
         },
         {
-          "id": "fnd-xp-children-audience-001-c4d4",
+          "id": "fnd-xp-children-audience-001-1e1c",
           "ruleId": "XP-CHILDREN-AUDIENCE-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-ios-quietnote",
@@ -1528,10 +1528,10 @@
             "policyVersionNote": "Verify regional billing exceptions and Families Self-Certified SDK list in Play Console."
           },
           "remediationGuidance": "If children are included in your target audience, remove non-certified ad/tracking SDKs, verify parental gates, and review Families / Kids Category policies.",
-          "evaluatedAt": "2026-12-19T17:57:39.358Z"
+          "evaluatedAt": "2026-12-19T18:11:03.307Z"
         },
         {
-          "id": "fnd-ios-privacy-manifest-001-44ba",
+          "id": "fnd-ios-privacy-manifest-001-5050",
           "ruleId": "IOS-PRIVACY-MANIFEST-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-ios-quietnote",
@@ -1545,7 +1545,7 @@
           "confidence": "HIGH",
           "reason": "PrivacyInfo.xcprivacy was not found in the submitted archive. Static checks cannot verify Required Reason API or tracking disclosures.",
           "evidenceIds": [
-            "ev-ios-0c157280"
+            "ev-ios-fade3508"
           ],
           "evidenceLocations": [
             {
@@ -1566,10 +1566,10 @@
             "policyVersionNote": "Mapped to official App Review Guidelines portal; static checks cannot verify full App Store Connect privacy nutrition labels."
           },
           "remediationGuidance": "Add PrivacyInfo.xcprivacy declaring any Required Reason APIs, tracking domains, and collected data types. Verify third-party SDKs also ship their privacy manifests.",
-          "evaluatedAt": "2026-12-19T17:57:39.358Z"
+          "evaluatedAt": "2026-12-19T18:11:03.307Z"
         },
         {
-          "id": "fnd-ios-ats-001-54a2",
+          "id": "fnd-ios-ats-001-ccbd",
           "ruleId": "IOS-ATS-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-ios-quietnote",
@@ -1583,7 +1583,7 @@
           "confidence": "HIGH",
           "reason": "Info.plist sets NSAllowsArbitraryLoads to true, globally weakening App Transport Security.",
           "evidenceIds": [
-            "ev-ios-938813d4"
+            "ev-ios-7cf04def"
           ],
           "evidenceLocations": [
             {
@@ -1606,10 +1606,10 @@
             "policyVersionNote": "Static inspection flags broad ATS exceptions for manual review."
           },
           "remediationGuidance": "Remove global NSAllowsArbitraryLoads=true and enforce HTTPS/TLS. Use narrow per-domain exceptions only when strictly justified.",
-          "evaluatedAt": "2026-12-19T17:57:39.358Z"
+          "evaluatedAt": "2026-12-19T18:11:03.307Z"
         },
         {
-          "id": "fnd-ios-usage-descriptions-001-c8ac",
+          "id": "fnd-ios-usage-descriptions-001-0f91",
           "ruleId": "IOS-USAGE-DESCRIPTIONS-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-ios-quietnote",
@@ -1623,7 +1623,7 @@
           "confidence": "HIGH",
           "reason": "Info.plist purpose string issues detected: Missing NSMicrophoneUsageDescription (microphone access).",
           "evidenceIds": [
-            "ev-ios-423f82d5"
+            "ev-ios-afa81d57"
           ],
           "evidenceLocations": [
             {
@@ -1646,10 +1646,10 @@
             "policyVersionNote": "Mapped to official App Review Guidelines portal."
           },
           "remediationGuidance": "Provide specific, user-friendly NS*UsageDescription entries in Info.plist explaining exactly how the app uses each protected resource.",
-          "evaluatedAt": "2026-12-19T17:57:39.358Z"
+          "evaluatedAt": "2026-12-19T18:11:03.307Z"
         },
         {
-          "id": "fnd-ios-att-tracking-001-da8d",
+          "id": "fnd-ios-att-tracking-001-24d8",
           "ruleId": "IOS-ATT-TRACKING-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-ios-quietnote",
@@ -1663,7 +1663,7 @@
           "confidence": "HIGH",
           "reason": "Advertising or tracking SDK indicators exist on iOS, but NSUserTrackingUsageDescription / ATT consent flow appears missing.",
           "evidenceIds": [
-            "ev-ios-65a2d50e"
+            "ev-ios-445628f5"
           ],
           "evidenceLocations": [
             {
@@ -1686,7 +1686,7 @@
             "policyVersionNote": "Confirm region-specific storefront rules directly in Apple Developer docs."
           },
           "remediationGuidance": "If the app tracks users across apps or websites, add NSUserTrackingUsageDescription to Info.plist and call ATTrackingManager.requestTrackingAuthorization before tracking.",
-          "evaluatedAt": "2026-12-19T17:57:39.358Z"
+          "evaluatedAt": "2026-12-19T18:11:03.307Z"
         }
       ],
       "missingInformation": [
@@ -1716,8 +1716,8 @@
         "methodologyNote": "Deterministic rule classification: CRITICAL if any Critical check fails; HIGH if ≥2 High fails, 1 High fail, or ≥2 High Needs Review; MODERATE if any remaining Fail or Needs Review; INSUFFICIENT_EVIDENCE when source code is absent and unresolved items outweigh passes; LOW otherwise."
       },
       "aiExplanation": null,
-      "createdAt": "2026-12-19T08:57:39.356Z",
-      "completedAt": "2026-12-19T08:57:41.756Z"
+      "createdAt": "2026-12-19T09:11:03.305Z",
+      "completedAt": "2026-12-19T09:11:05.705Z"
     },
     {
       "id": "asm-flutter-clean",
@@ -1735,47 +1735,47 @@
         {
           "status": "PENDING",
           "label": "Submission received",
-          "timestamp": "2026-12-19T14:57:39.356Z"
+          "timestamp": "2026-12-19T15:11:03.305Z"
         },
         {
           "status": "VALIDATING",
           "label": "Input and archive validated",
-          "timestamp": "2026-12-19T14:57:39.356Z"
+          "timestamp": "2026-12-19T15:11:03.305Z"
         },
         {
           "status": "QUEUED",
           "label": "Queued for static analysis",
-          "timestamp": "2026-12-19T14:57:39.356Z"
+          "timestamp": "2026-12-19T15:11:03.305Z"
         },
         {
           "status": "ANALYZING",
           "label": "Extracted 10 evidence items",
-          "timestamp": "2026-12-19T14:57:41.756Z"
+          "timestamp": "2026-12-19T15:11:05.705Z"
         },
         {
           "status": "EVALUATING",
           "label": "Evaluated 16 deterministic rules",
-          "timestamp": "2026-12-19T14:57:41.756Z"
+          "timestamp": "2026-12-19T15:11:05.705Z"
         },
         {
           "status": "GENERATING_REPORT",
           "label": "Compiled readiness summary",
-          "timestamp": "2026-12-19T14:57:41.756Z"
+          "timestamp": "2026-12-19T15:11:05.705Z"
         },
         {
           "status": "COMPLETED",
           "label": "Assessment completed",
-          "timestamp": "2026-12-19T14:57:41.756Z"
+          "timestamp": "2026-12-19T15:11:05.705Z"
         }
       ],
       "isDemoSample": true,
       "evidence": [
         {
-          "id": "ev-and-5ee66fe2",
+          "id": "ev-and-a5ec41a8",
           "applicationId": "app-flutter-clean",
           "submissionId": "repo-flutter-clean",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.359Z",
+          "collectedAt": "2026-12-19T18:11:03.308Z",
           "category": "permissions",
           "filePath": "android/app/src/main/AndroidManifest.xml",
           "lineNumber": 2,
@@ -1786,11 +1786,11 @@
           "context": "<uses-permission android:name=\"android.permission.INTERNET\" />"
         },
         {
-          "id": "ev-and-c652ced3",
+          "id": "ev-and-2f218e02",
           "applicationId": "app-flutter-clean",
           "submissionId": "repo-flutter-clean",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.359Z",
+          "collectedAt": "2026-12-19T18:11:03.308Z",
           "category": "security",
           "filePath": "android/app/src/main/AndroidManifest.xml",
           "lineNumber": 3,
@@ -1801,11 +1801,11 @@
           "context": "android:usesCleartextTraffic=\"false\""
         },
         {
-          "id": "ev-and-f6d3e250",
+          "id": "ev-and-74e8b977",
           "applicationId": "app-flutter-clean",
           "submissionId": "repo-flutter-clean",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.359Z",
+          "collectedAt": "2026-12-19T18:11:03.308Z",
           "category": "security",
           "filePath": "android/app/src/main/AndroidManifest.xml",
           "lineNumber": 3,
@@ -1816,11 +1816,11 @@
           "context": "android:allowBackup=\"false\""
         },
         {
-          "id": "ev-and-b24d4905",
+          "id": "ev-and-baf8fe70",
           "applicationId": "app-flutter-clean",
           "submissionId": "repo-flutter-clean",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.359Z",
+          "collectedAt": "2026-12-19T18:11:03.308Z",
           "category": "manifest",
           "filePath": "android/app/src/main/AndroidManifest.xml",
           "lineNumber": 4,
@@ -1831,11 +1831,11 @@
           "context": "android:exported=\"true\" on activity (.MainActivity)"
         },
         {
-          "id": "ev-and-def97770",
+          "id": "ev-and-83948e42",
           "applicationId": "app-flutter-clean",
           "submissionId": "repo-flutter-clean",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.359Z",
+          "collectedAt": "2026-12-19T18:11:03.308Z",
           "category": "manifest",
           "filePath": "android/app/build.gradle",
           "lineNumber": 6,
@@ -1846,11 +1846,11 @@
           "context": "targetSdkVersion 35"
         },
         {
-          "id": "ev-and-bfbc67d4",
+          "id": "ev-and-f978be3d",
           "applicationId": "app-flutter-clean",
           "submissionId": "repo-flutter-clean",
           "platform": "android",
-          "collectedAt": "2026-12-19T17:57:39.359Z",
+          "collectedAt": "2026-12-19T18:11:03.308Z",
           "category": "manifest",
           "filePath": "android/app/build.gradle",
           "lineNumber": 5,
@@ -1861,11 +1861,11 @@
           "context": "minSdkVersion 24"
         },
         {
-          "id": "ev-ios-16623a67",
+          "id": "ev-ios-92e29a09",
           "applicationId": "app-flutter-clean",
           "submissionId": "repo-flutter-clean",
           "platform": "ios",
-          "collectedAt": "2026-12-19T17:57:39.359Z",
+          "collectedAt": "2026-12-19T18:11:03.308Z",
           "category": "security",
           "filePath": "ios/Runner/Info.plist",
           "lineNumber": 8,
@@ -1876,11 +1876,11 @@
           "context": "NSAppTransportSecurity / NSAllowsArbitraryLoads"
         },
         {
-          "id": "ev-ios-64f0674b",
+          "id": "ev-ios-d3866331",
           "applicationId": "app-flutter-clean",
           "submissionId": "repo-flutter-clean",
           "platform": "ios",
-          "collectedAt": "2026-12-19T17:57:39.359Z",
+          "collectedAt": "2026-12-19T18:11:03.308Z",
           "category": "privacy_manifest",
           "filePath": "ios/Runner/PrivacyInfo.xcprivacy",
           "lineNumber": 1,
@@ -1891,11 +1891,11 @@
           "context": "PrivacyInfo.xcprivacy located and parsed as XML plist."
         },
         {
-          "id": "ev-ios-d4e935e7",
+          "id": "ev-ios-f2cce217",
           "applicationId": "app-flutter-clean",
           "submissionId": "repo-flutter-clean",
           "platform": "ios",
-          "collectedAt": "2026-12-19T17:57:39.359Z",
+          "collectedAt": "2026-12-19T18:11:03.308Z",
           "category": "privacy_manifest",
           "filePath": "ios/Runner/PrivacyInfo.xcprivacy",
           "lineNumber": 4,
@@ -1905,11 +1905,11 @@
           "confidence": "HIGH"
         },
         {
-          "id": "ev-ios-13e6ad1d",
+          "id": "ev-ios-bd81f4b8",
           "applicationId": "app-flutter-clean",
           "submissionId": "repo-flutter-clean",
           "platform": "ios",
-          "collectedAt": "2026-12-19T17:57:39.359Z",
+          "collectedAt": "2026-12-19T18:11:03.308Z",
           "category": "privacy_manifest",
           "filePath": "ios/Runner/PrivacyInfo.xcprivacy",
           "lineNumber": 6,
@@ -1921,7 +1921,7 @@
       ],
       "findings": [
         {
-          "id": "fnd-xp-privacy-policy-001-3582",
+          "id": "fnd-xp-privacy-policy-001-5610",
           "ruleId": "XP-PRIVACY-POLICY-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -1949,10 +1949,10 @@
             "policyVersionNote": "Mapped to official Play Console Help Center root; exact policy text not scraped automatically."
           },
           "remediationGuidance": "Host a clear privacy policy covering collected data types, third-party sharing, and retention. Link it in both store metadata and inside the app settings menu.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-xp-account-deletion-001-cda8",
+          "id": "fnd-xp-account-deletion-001-f85e",
           "ruleId": "XP-ACCOUNT-DELETION-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -1980,10 +1980,10 @@
             "policyVersionNote": "Mapped to official Play Console Help Center; confirm exact exemptions directly with Google Play."
           },
           "remediationGuidance": "Implement a discoverable in-app option to delete the user account and associated data, plus a web deletion request URL for Google Play Console declarations.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-xp-sdk-disclosure-001-71fb",
+          "id": "fnd-xp-sdk-disclosure-001-7aad",
           "ruleId": "XP-SDK-DISCLOSURE-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2011,10 +2011,10 @@
             "policyVersionNote": "Mapped to official Play Console Help Center root; exact policy text not scraped automatically."
           },
           "remediationGuidance": "Audit every analytics, ads, crash reporting, and attribution SDK dependency and mirror their collected data types in Play Data Safety and Apple App Privacy labels.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-xp-ugc-moderation-001-8ce1",
+          "id": "fnd-xp-ugc-moderation-001-c2d4",
           "ruleId": "XP-UGC-MODERATION-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2042,10 +2042,10 @@
             "policyVersionNote": "Verify regional billing exceptions and Families Self-Certified SDK list in Play Console."
           },
           "remediationGuidance": "Add in-app content reporting, user blocking, and clear moderation terms of use for any social or UGC features.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-xp-payments-001-383e",
+          "id": "fnd-xp-payments-001-7715",
           "ruleId": "XP-PAYMENTS-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2073,10 +2073,10 @@
             "policyVersionNote": "Confirm region-specific storefront rules directly in Apple Developer docs."
           },
           "remediationGuidance": "Use official Store In-App Purchase / Google Play Billing APIs for digital goods unless you qualify for a documented regional or category exemption.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-xp-children-audience-001-2a88",
+          "id": "fnd-xp-children-audience-001-02bb",
           "ruleId": "XP-CHILDREN-AUDIENCE-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2104,10 +2104,10 @@
             "policyVersionNote": "Verify regional billing exceptions and Families Self-Certified SDK list in Play Console."
           },
           "remediationGuidance": "If children are included in your target audience, remove non-certified ad/tracking SDKs, verify parental gates, and review Families / Kids Category policies.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-and-debuggable-001-d505",
+          "id": "fnd-and-debuggable-001-272c",
           "ruleId": "AND-DEBUGGABLE-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2135,10 +2135,10 @@
             "policyVersionNote": "Technical baseline derived from Android security configuration indicators."
           },
           "remediationGuidance": "Remove android:debuggable=\"true\" from AndroidManifest.xml so Gradle manages debuggable builds automatically and release APKs/AABs remain non-debuggable.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-and-cleartext-001-6e8b",
+          "id": "fnd-and-cleartext-001-fabd",
           "ruleId": "AND-CLEARTEXT-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2152,7 +2152,7 @@
           "confidence": "HIGH",
           "reason": "No cleartext traffic exception was found in inspected Android configuration files.",
           "evidenceIds": [
-            "ev-and-c652ced3"
+            "ev-and-2f218e02"
           ],
           "evidenceLocations": [
             {
@@ -2175,10 +2175,10 @@
             "policyVersionNote": "Technical baseline derived from Android security configuration indicators."
           },
           "remediationGuidance": "Disable cleartext traffic in production builds (android:usesCleartextTraffic=\"false\") and enforce HTTPS/TLS in network_security_config.xml.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-and-sensitive-perms-001-2eee",
+          "id": "fnd-and-sensitive-perms-001-a2da",
           "ruleId": "AND-SENSITIVE-PERMS-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2206,10 +2206,10 @@
             "policyVersionNote": "Confirm current declaration forms inside Google Play Console."
           },
           "remediationGuidance": "Remove unused permissions. For required sensitive permissions (location, camera, mic, SMS, contacts), provide clear prominent disclosure and complete Play Console declarations.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-and-exported-components-001-c0e3",
+          "id": "fnd-and-exported-components-001-c764",
           "ruleId": "AND-EXPORTED-COMPONENTS-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2223,7 +2223,7 @@
           "confidence": "MEDIUM",
           "reason": "Only one exported component was found (typically the main launcher activity).",
           "evidenceIds": [
-            "ev-and-b24d4905"
+            "ev-and-baf8fe70"
           ],
           "evidenceLocations": [
             {
@@ -2246,10 +2246,10 @@
             "policyVersionNote": "Technical baseline derived from Android security configuration indicators."
           },
           "remediationGuidance": "Confirm every exported component is strictly intentional and guarded by appropriate permissions; set android:exported=\"false\" for internal-only components.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-and-target-sdk-001-e4f8",
+          "id": "fnd-and-target-sdk-001-f9ee",
           "ruleId": "AND-TARGET-SDK-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2263,7 +2263,7 @@
           "confidence": "MEDIUM",
           "reason": "Detected targetSdk 35. Always confirm against the active Google Play Console target API deadline.",
           "evidenceIds": [
-            "ev-and-def97770"
+            "ev-and-83948e42"
           ],
           "evidenceLocations": [
             {
@@ -2286,10 +2286,10 @@
             "policyVersionNote": "Threshold year changes annually; verify current required API level in Play Console before submission."
           },
           "remediationGuidance": "Declare targetSdk in your app module build.gradle(.kts) and verify it meets Google Play’s current active API level requirement inside Play Console.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-and-webview-001-8aed",
+          "id": "fnd-and-webview-001-2ca4",
           "ruleId": "AND-WEBVIEW-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2317,10 +2317,10 @@
             "policyVersionNote": "Technical baseline derived from Android security configuration indicators."
           },
           "remediationGuidance": "Keep allowFileAccess disabled unless explicitly needed, restrict loaded URLs to trusted HTTPS origins, and avoid exposing sensitive JS bridges.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-ios-privacy-manifest-001-7a6a",
+          "id": "fnd-ios-privacy-manifest-001-ca3e",
           "ruleId": "IOS-PRIVACY-MANIFEST-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2334,8 +2334,8 @@
           "confidence": "MEDIUM",
           "reason": "PrivacyInfo.xcprivacy is present with Required Reason API declarations. Confirm completeness manually in Xcode before upload.",
           "evidenceIds": [
-            "ev-ios-64f0674b",
-            "ev-ios-13e6ad1d"
+            "ev-ios-d3866331",
+            "ev-ios-bd81f4b8"
           ],
           "evidenceLocations": [
             {
@@ -2364,10 +2364,10 @@
             "policyVersionNote": "Mapped to official App Review Guidelines portal; static checks cannot verify full App Store Connect privacy nutrition labels."
           },
           "remediationGuidance": "Add PrivacyInfo.xcprivacy declaring any Required Reason APIs, tracking domains, and collected data types. Verify third-party SDKs also ship their privacy manifests.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-ios-ats-001-d289",
+          "id": "fnd-ios-ats-001-6ad5",
           "ruleId": "IOS-ATS-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2381,7 +2381,7 @@
           "confidence": "HIGH",
           "reason": "No global NSAllowsArbitraryLoads exception was found in Info.plist.",
           "evidenceIds": [
-            "ev-ios-16623a67"
+            "ev-ios-92e29a09"
           ],
           "evidenceLocations": [
             {
@@ -2404,10 +2404,10 @@
             "policyVersionNote": "Static inspection flags broad ATS exceptions for manual review."
           },
           "remediationGuidance": "Remove global NSAllowsArbitraryLoads=true and enforce HTTPS/TLS. Use narrow per-domain exceptions only when strictly justified.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-ios-usage-descriptions-001-39cf",
+          "id": "fnd-ios-usage-descriptions-001-50da",
           "ruleId": "IOS-USAGE-DESCRIPTIONS-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2435,10 +2435,10 @@
             "policyVersionNote": "Mapped to official App Review Guidelines portal."
           },
           "remediationGuidance": "Provide specific, user-friendly NS*UsageDescription entries in Info.plist explaining exactly how the app uses each protected resource.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         },
         {
-          "id": "fnd-ios-att-tracking-001-b3b0",
+          "id": "fnd-ios-att-tracking-001-fdb0",
           "ruleId": "IOS-ATT-TRACKING-001",
           "ruleVersion": "1.0.0",
           "applicationId": "app-flutter-clean",
@@ -2466,7 +2466,7 @@
             "policyVersionNote": "Confirm region-specific storefront rules directly in Apple Developer docs."
           },
           "remediationGuidance": "If the app tracks users across apps or websites, add NSUserTrackingUsageDescription to Info.plist and call ATTrackingManager.requestTrackingAuthorization before tracking.",
-          "evaluatedAt": "2026-12-19T17:57:39.360Z"
+          "evaluatedAt": "2026-12-19T18:11:03.309Z"
         }
       ],
       "missingInformation": [],
@@ -2493,8 +2493,8 @@
         "methodologyNote": "Deterministic rule classification: CRITICAL if any Critical check fails; HIGH if ≥2 High fails, 1 High fail, or ≥2 High Needs Review; MODERATE if any remaining Fail or Needs Review; INSUFFICIENT_EVIDENCE when source code is absent and unresolved items outweigh passes; LOW otherwise."
       },
       "aiExplanation": null,
-      "createdAt": "2026-12-19T14:57:39.356Z",
-      "completedAt": "2026-12-19T14:57:41.756Z"
+      "createdAt": "2026-12-19T15:11:03.305Z",
+      "completedAt": "2026-12-19T15:11:05.705Z"
     }
   ]
 }
