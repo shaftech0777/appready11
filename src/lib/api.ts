@@ -105,7 +105,9 @@ export interface HealthResponse {
   questionnaireVersion: string;
   geminiConfigured: boolean;
   geminiEnabled?: boolean;
+  geminiStatus?: 'configured' | 'missing_key' | 'disabled';
   geminiModel?: string;
+  requireEmailVerification?: boolean;
   githubTokenConfigured: boolean;
 }
 

@@ -2,6 +2,7 @@ export type ErrorCode =
   | 'VALIDATION_ERROR'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
+  | 'EMAIL_NOT_VERIFIED'
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'PAYLOAD_TOO_LARGE'
@@ -39,6 +40,12 @@ export class UnauthorizedError extends AppError {
 export class ForbiddenError extends AppError {
   constructor(message = 'You do not have permission to access this resource.') {
     super(403, 'FORBIDDEN', message);
+  }
+}
+
+export class EmailNotVerifiedError extends AppError {
+  constructor(message = 'Please verify your email address before accessing this resource.') {
+    super(403, 'EMAIL_NOT_VERIFIED', message);
   }
 }
 

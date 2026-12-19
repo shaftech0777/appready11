@@ -181,19 +181,71 @@ create table if not exists public.reports (
 -- Enable Row Level Security (Supabase)
 alter table public.profiles enable row level security;
 alter table public.applications enable row level security;
+alter table public.application_platforms enable row level security;
+alter table public.questionnaire_questions enable row level security;
+alter table public.questionnaire_options enable row level security;
 alter table public.questionnaire_answers enable row level security;
 alter table public.repository_submissions enable row level security;
+alter table public.policies enable row level security;
+alter table public.policy_versions enable row level security;
+alter table public.policy_sources enable row level security;
 alter table public.scan_jobs enable row level security;
+alter table public.scan_findings enable row level security;
 alter table public.assessments enable row level security;
 alter table public.assessment_findings enable row level security;
 alter table public.reports enable row level security;
 
+-- Reference catalogs (read-only for authenticated/public clients; backend writes via service_role)
+drop policy if exists "Public read policies" on public.policies;
+create policy "Public read policies"
+  on public.policies for select using (true);
+
+drop policy if exists "Public read policy versions" on public.policy_versions;
+create policy "Public read policy versions"
+  on public.policy_versions for select using (true);
+
+drop policy if exists "Public read policy sources" on public.policy_sources;
+create policy "Public read policy sources"
+  on public.policy_sources for select using (true);
+
+drop policy if exists "Public read questionnaire questions" on public.questionnaire_questions;
+create policy "Public read questionnaire questions"
+  on public.questionnaire_questions for select using (true);
+
+drop policy if exists "Public read questionnaire options" on public.questionnaire_options;
+create policy "Public read questionnaire options"
+  on public.questionnaire_options for select using (true);
+
+-- User-owned tables (idempotent policy definitions)
+drop policy if exists "Users manage own profile" on public.profiles;
 create policy "Users manage own profile"
-  on public.profiles for all using (auth.uid() = id);
+  on public.profiles for all
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
 
+drop policy if exists "Users manage own applications" on public.applications;
 create policy "Users manage own applications"
-  on public.applications for all using (auth.uid() = owner_id);
+  on public.applications for all
+  using (auth.uid() = owner_id)
+  with check (auth.uid() = owner_id);
 
+drop policy if exists "Users manage own application platforms" on public.application_platforms;
+create policy "Users manage own application platforms"
+  on public.application_platforms for all
+  using (exists (
+    select 1 from public.applications a
+    where a.id = application_platforms.application_id and a.owner_id = auth.uid()
+  ));
+
+drop policy if exists "Users manage own questionnaire answers" on public.questionnaire_answers;
+create policy "Users manage own questionnaire answers"
+  on public.questionnaire_answers for all
+  using (exists (
+    select 1 from public.applications a
+    where a.id = questionnaire_answers.application_id and a.owner_id = auth.uid()
+  ));
+
+drop policy if exists "Users read own assessments" on public.assessments;
 create policy "Users read own assessments"
   on public.assessments for select
   using (exists (
@@ -201,9 +253,73 @@ create policy "Users read own assessments"
     where a.id = assessments.application_id and a.owner_id = auth.uid()
   ));
 
+drop policy if exists "Users read own assessment findings" on public.assessment_findings;
+create policy "Users read own assessment findings"
+  on public.assessment_findings for select
+  using (exists (
+    select 1 from public.assessments ast
+    join public.applications a on a.id = ast.application_id
+    where ast.id = assessment_findings.assessment_id and a.owner_id = auth.uid()
+  ));
+
+drop policy if exists "Users read own repositories" on public.repository_submissions;
 create policy "Users read own repositories"
   on public.repository_submissions for select
   using (exists (
     select 1 from public.applications a
     where a.id = repository_submissions.application_id and a.owner_id = auth.uid()
   ));
+
+drop policy if exists "Users read own scan jobs" on public.scan_jobs;
+create policy "Users read own scan jobs"
+  on public.scan_jobs for select
+  using (exists (
+    select 1 from public.applications a
+    where a.id = scan_jobs.application_id and a.owner_id = auth.uid()
+  ));
+
+drop policy if exists "Users read own scan findings" on public.scan_findings;
+create policy "Users read own scan findings"
+  on public.scan_findings for select
+  using (exists (
+    select 1 from public.scan_jobs sj
+    join public.applications a on a.id = sj.application_id
+    where sj.id = scan_findings.scan_job_id and a.owner_id = auth.uid()
+  ));
+
+drop policy if exists "Users read own reports" on public.reports;
+create policy "Users read own reports"
+  on public.reports for select
+  using (exists (
+    select 1 from public.assessments ast
+    join public.applications a on a.id = ast.application_id
+    where ast.id = reports.assessment_id and a.owner_id = auth.uid()
+  ));
+
+-- Automatically create a public.profiles row when a Supabase Auth user signs up
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, display_name, role)
+  values (
+    new.id,
+    coalesce(new.email, ''),
+    coalesce(new.raw_user_meta_data->>'display_name', new.raw_user_meta_data->>'full_name', split_part(coalesce(new.email, 'developer'), '@', 1)),
+    'developer'
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Ask PostgREST to reload its schema cache immediately
+notify pgrst, 'reload schema';

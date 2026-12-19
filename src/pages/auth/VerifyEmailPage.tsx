@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MailCheck } from 'lucide-react';
 import { ErrorBanner, InfoBanner, PrimaryButton, TextField } from '../../components/ui/Primitives.tsx';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useToast } from '../../context/ToastContext.tsx';
 import { AuthLayout } from './AuthLayout.tsx';
+
+const RESEND_COOLDOWN_SECONDS = 60;
 
 export function VerifyEmailPage() {
   const { pendingVerificationEmail, resendVerificationEmail } = useAuth();
@@ -13,8 +15,16 @@ export function VerifyEmailPage() {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setTimeout(() => setCooldown((s) => Math.max(0, s - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
 
   const handleResend = async () => {
+    if (cooldown > 0) return;
     setError(null);
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError('Enter the email address you registered with.');
@@ -28,6 +38,7 @@ export function VerifyEmailPage() {
       return;
     }
     setSent(true);
+    setCooldown(RESEND_COOLDOWN_SECONDS);
     notify('Verification email sent.', 'success');
   };
 
@@ -51,13 +62,13 @@ export function VerifyEmailPage() {
         </div>
 
         <p className="text-sm text-center text-slate-300 leading-relaxed">
-          Open the link inside your confirmation email to verify your address and sign in to AppReady AI.
+          Check your inbox and open the confirmation link to verify your address before signing in to AppReady AI.
         </p>
 
         {error && <ErrorBanner message={error} />}
         {sent && (
           <InfoBanner tone="emerald">
-            A new verification link has been sent to <strong>{email.trim()}</strong>.
+            A new verification link has been sent to <strong>{email.trim()}</strong>. Check your spam folder if it does not arrive within a minute.
           </InfoBanner>
         )}
 
@@ -73,10 +84,11 @@ export function VerifyEmailPage() {
         <PrimaryButton
           type="button"
           loading={submitting}
+          disabled={cooldown > 0}
           onClick={() => void handleResend()}
           className="w-full py-3.5 text-base"
         >
-          Resend Verification Email
+          {cooldown > 0 ? `Resend Available in ${cooldown}s` : 'Resend Verification Email'}
         </PrimaryButton>
       </div>
     </AuthLayout>

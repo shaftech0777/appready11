@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { UserProfile } from '../../shared/types.ts';
 import { getConfig } from '../config.ts';
-import { ForbiddenError, UnauthorizedError } from '../errors.ts';
+import { EmailNotVerifiedError, ForbiddenError, UnauthorizedError } from '../errors.ts';
 import { getRepositories } from '../repositories/index.ts';
 import { getSupabaseAuthClient } from '../repositories/supabase-client.ts';
 
@@ -17,8 +17,16 @@ export function extractBearerToken(req: Request): string | null {
   return match ? match[1].trim() : null;
 }
 
+export function isSupabaseUserEmailVerified(user: {
+  email_confirmed_at?: string | null;
+  confirmed_at?: string | null;
+}): boolean {
+  return Boolean(user.email_confirmed_at || user.confirmed_at);
+}
+
 /**
  * Verifies user identity from Supabase JWT in production (`DATABASE_MODE=supabase`).
+ * Enforces verified email when `REQUIRE_EMAIL_VERIFICATION` is enabled (default true).
  * Never trusts userId fields submitted in request body or query params.
  * In `demo` mode, explicitly scopes requests to the local demo workspace profile.
  */
@@ -55,6 +63,15 @@ export async function authenticateRequest(
       return;
     }
 
+    if (config.requireEmailVerification && !isSupabaseUserEmailVerified(data.user)) {
+      next(
+        new EmailNotVerifiedError(
+          'Your email address has not been verified yet. Confirm your email before accessing protected features.',
+        ),
+      );
+      return;
+    }
+
     const repos = getRepositories();
     let profile = await repos.users.getProfile(data.user.id);
     if (!profile) {
@@ -62,7 +79,12 @@ export async function authenticateRequest(
         id: data.user.id,
         email: data.user.email || '',
         displayName:
-          String(data.user.user_metadata?.display_name || data.user.email?.split('@')[0] || 'Developer'),
+          String(
+            data.user.user_metadata?.display_name ||
+              data.user.user_metadata?.full_name ||
+              data.user.email?.split('@')[0] ||
+              'Developer',
+          ),
         role: 'developer',
       });
     }

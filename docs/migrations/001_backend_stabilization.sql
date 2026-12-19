@@ -209,3 +209,18 @@ create policy "Users read own assessment findings"
     join public.applications app on app.id = a.application_id
     where a.id = assessment_findings.assessment_id and app.owner_id = auth.uid()
   ));
+
+-- 8. Schema version tracking & PostgREST cache reload --------------------------
+create table if not exists public.schema_migrations (
+  version text primary key,
+  applied_at timestamptz not null default now()
+);
+
+alter table public.schema_migrations enable row level security;
+
+insert into public.schema_migrations (version)
+values ('001_backend_stabilization')
+on conflict (version) do nothing;
+
+-- Notify PostgREST immediately so tables and RPC functions appear in the schema cache
+notify pgrst, 'reload schema';

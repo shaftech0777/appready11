@@ -10,6 +10,7 @@ import type {
   TargetPlatform,
   UserProfile,
 } from '../../shared/types.ts';
+import { DependencyUnavailableError } from '../errors.ts';
 import { logger } from '../logger.ts';
 import { getSupabaseAdminClient } from './supabase-client.ts';
 import type {
@@ -39,6 +40,26 @@ function isMissingSchemaError(err: { code?: string; message: string }): boolean 
 
 function isAuthError(err: { code?: string; message: string }): boolean {
   return /invalid api key|jwt|unauthorized|401|403/i.test(err.message);
+}
+
+function isInvalidUuidError(err: { code?: string; message: string }): boolean {
+  return err.code === '22P02' || /invalid input syntax for type uuid/i.test(err.message);
+}
+
+function sanitizeLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+function toDatabaseError(
+  context: string,
+  err: { code?: string; message: string },
+): Error {
+  if (isMissingSchemaError(err)) {
+    return new DependencyUnavailableError(
+      `Supabase schema is not initialized (${err.message}). Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor.`,
+    );
+  }
+  return new Error(`Database error ${context}: ${err.message}`);
 }
 
 function mapAppRow(row: Record<string, unknown>): ApplicationRecord {
@@ -159,7 +180,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .select('id, email, display_name, role, created_at')
           .eq('id', userId)
           .maybeSingle();
-        if (error) throw new Error(`Database error loading profile: ${error.message}`);
+        if (error) throw toDatabaseError('loading profile', error);
         if (!data) return null;
         return {
           id: String(data.id),
@@ -185,7 +206,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           )
           .select('id, email, display_name, role, created_at')
           .single();
-        if (error) throw new Error(`Database error saving profile: ${error.message}`);
+        if (error) throw toDatabaseError('saving profile', error);
         return {
           id: String(data.id),
           email: String(data.email),
@@ -210,10 +231,10 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .order(col, { ascending: params?.order === 'asc' })
           .range(from, to);
         if (params?.search) {
-          query = query.ilike('name', `%${params.search}%`);
+          query = query.ilike('name', `%${sanitizeLikePattern(params.search)}%`);
         }
         const { data, error, count } = await query;
-        if (error) throw new Error(`Database error listing applications: ${error.message}`);
+        if (error) throw toDatabaseError('listing applications', error);
         const total = count ?? 0;
         return {
           items: (data ?? []).map((row) => mapAppRow(row as Record<string, unknown>)),
@@ -226,7 +247,10 @@ export function createSupabaseRepositories(): RepositoryBundle {
       async findById(id: string): Promise<ApplicationRecord | null> {
         const db = getSupabaseAdminClient();
         const { data, error } = await db.from('applications').select('*').eq('id', id).maybeSingle();
-        if (error) throw new Error(`Database error loading application: ${error.message}`);
+        if (error) {
+          if (isInvalidUuidError(error)) return null;
+          throw toDatabaseError('loading application', error);
+        }
         return data ? mapAppRow(data as Record<string, unknown>) : null;
       },
       async create(record: ApplicationRecord): Promise<ApplicationRecord> {
@@ -247,7 +271,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           })
           .select('*')
           .single();
-        if (error) throw new Error(`Database error creating application: ${error.message}`);
+        if (error) throw toDatabaseError('creating application', error);
         return mapAppRow(data as Record<string, unknown>);
       },
       async update(id: string, patch: Partial<ApplicationRecord>): Promise<ApplicationRecord | null> {
@@ -262,13 +286,13 @@ export function createSupabaseRepositories(): RepositoryBundle {
         if (patch.latestAssessmentId !== undefined) payload.latest_assessment_id = patch.latestAssessmentId;
         if (patch.questionnaireCompletedAt !== undefined) payload.questionnaire_completed_at = patch.questionnaireCompletedAt;
         const { data, error } = await db.from('applications').update(payload).eq('id', id).select('*').maybeSingle();
-        if (error) throw new Error(`Database error updating application: ${error.message}`);
+        if (error) throw toDatabaseError('updating application', error);
         return data ? mapAppRow(data as Record<string, unknown>) : null;
       },
       async delete(id: string): Promise<boolean> {
         const db = getSupabaseAdminClient();
         const { error, count } = await db.from('applications').delete({ count: 'exact' }).eq('id', id);
-        if (error) throw new Error(`Database error deleting application: ${error.message}`);
+        if (error) throw toDatabaseError('deleting application', error);
         return (count ?? 0) > 0;
       },
     },
@@ -280,7 +304,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .select('*')
           .eq('application_id', applicationId)
           .order('submitted_at', { ascending: false });
-        if (error) throw new Error(`Database error listing questionnaire answers: ${error.message}`);
+        if (error) throw toDatabaseError('listing questionnaire answers', error);
         return (data ?? []).map((r) => ({
           id: String(r.id),
           applicationId: String(r.application_id),
@@ -308,7 +332,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           })
           .select('*')
           .single();
-        if (error) throw new Error(`Database error saving questionnaire: ${error.message}`);
+        if (error) throw toDatabaseError('saving questionnaire', error);
         return {
           id: String(data.id),
           applicationId: String(data.application_id),
@@ -327,7 +351,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .select('*')
           .eq('application_id', applicationId)
           .order('created_at', { ascending: false });
-        if (error) throw new Error(`Database error listing repositories: ${error.message}`);
+        if (error) throw toDatabaseError('listing repositories', error);
         return (data ?? []).map((row) => {
           const { extractedFiles: _omitted, ...pub } = mapRepoRow(row as Record<string, unknown>);
           return pub;
@@ -336,7 +360,10 @@ export function createSupabaseRepositories(): RepositoryBundle {
       async findById(id: string): Promise<StoredRepositorySubmission | null> {
         const db = getSupabaseAdminClient();
         const { data, error } = await db.from('repository_submissions').select('*').eq('id', id).maybeSingle();
-        if (error) throw new Error(`Database error loading repository: ${error.message}`);
+        if (error) {
+          if (isInvalidUuidError(error)) return null;
+          throw toDatabaseError('loading repository', error);
+        }
         return data ? mapRepoRow(data as Record<string, unknown>) : null;
       },
       async getLatestByApplication(applicationId: string): Promise<StoredRepositorySubmission | null> {
@@ -348,7 +375,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle();
-        if (error) throw new Error(`Database error loading latest repository: ${error.message}`);
+        if (error) throw toDatabaseError('loading latest repository', error);
         return data ? mapRepoRow(data as Record<string, unknown>) : null;
       },
       async create(submission: StoredRepositorySubmission): Promise<RepositorySubmission> {
@@ -382,7 +409,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           })
           .select('*')
           .single();
-        if (error) throw new Error(`Database error creating repository submission: ${error.message}`);
+        if (error) throw toDatabaseError('creating repository submission', error);
         const { extractedFiles: _omitted, ...pub } = mapRepoRow(data as Record<string, unknown>);
         return pub;
       },
@@ -394,7 +421,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .eq('id', id)
           .select('*')
           .maybeSingle();
-        if (error) throw new Error(`Database error updating platform override: ${error.message}`);
+        if (error) throw toDatabaseError('updating platform override', error);
         if (!data) return null;
         const { extractedFiles: _omitted, ...pub } = mapRepoRow(data as Record<string, unknown>);
         return pub;
@@ -419,7 +446,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .range(from, to);
         if (applicationId) query = query.eq('application_id', applicationId);
         const { data, error, count } = await query;
-        if (error) throw new Error(`Database error listing assessments: ${error.message}`);
+        if (error) throw toDatabaseError('listing assessments', error);
         const total = count ?? 0;
         return {
           items: (data ?? []).map((row) => mapAssessmentRow(row as Record<string, unknown>)),
@@ -432,7 +459,10 @@ export function createSupabaseRepositories(): RepositoryBundle {
       async findById(id: string): Promise<AssessmentRecord | null> {
         const db = getSupabaseAdminClient();
         const { data, error } = await db.from('assessments').select('*').eq('id', id).maybeSingle();
-        if (error) throw new Error(`Database error loading assessment: ${error.message}`);
+        if (error) {
+          if (isInvalidUuidError(error)) return null;
+          throw toDatabaseError('loading assessment', error);
+        }
         return data ? mapAssessmentRow(data as Record<string, unknown>) : null;
       },
       async create(assessment: AssessmentRecord): Promise<AssessmentRecord> {
@@ -465,7 +495,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           })
           .select('*')
           .single();
-        if (error) throw new Error(`Database error creating assessment: ${error.message}`);
+        if (error) throw toDatabaseError('creating assessment', error);
         return mapAssessmentRow(data as Record<string, unknown>);
       },
       async update(id: string, patch: Partial<AssessmentRecord>): Promise<AssessmentRecord | null> {
@@ -484,7 +514,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
         if (patch.aiExplanation !== undefined) payload.ai_explanation_json = patch.aiExplanation;
         if (patch.completedAt !== undefined) payload.completed_at = patch.completedAt;
         const { data, error } = await db.from('assessments').update(payload).eq('id', id).select('*').maybeSingle();
-        if (error) throw new Error(`Database error updating assessment: ${error.message}`);
+        if (error) throw toDatabaseError('updating assessment', error);
         return data ? mapAssessmentRow(data as Record<string, unknown>) : null;
       },
       async saveExplanation(assessmentId: string, explanation: AiExplanationReport): Promise<void> {
@@ -493,8 +523,8 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .from('assessments')
           .update({ ai_explanation_json: explanation })
           .eq('id', assessmentId);
-        if (updErr) throw new Error(`Database error saving explanation: ${updErr.message}`);
-        await db.from('assessment_explanations').insert({
+        if (updErr) throw toDatabaseError('saving explanation', updErr);
+        const { error: logErr } = await db.from('assessment_explanations').insert({
           assessment_id: assessmentId,
           source: explanation.source,
           model_used: explanation.modelUsed ?? null,
@@ -502,6 +532,12 @@ export function createSupabaseRepositories(): RepositoryBundle {
           payload_json: explanation,
           generated_at: explanation.generatedAt,
         });
+        if (logErr) {
+          logger.warn('supabase.explanation_audit_insert_failed', {
+            assessmentId,
+            message: logErr.message,
+          });
+        }
       },
     },
     policies: {
@@ -517,7 +553,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
     reports: {
       async recordGenerated(report: ReportMetadataRecord): Promise<ReportMetadataRecord> {
         const db = getSupabaseAdminClient();
-        await db.from('assessment_reports').insert({
+        const { error } = await db.from('assessment_reports').insert({
           id: report.id,
           assessment_id: report.assessmentId,
           owner_id: report.ownerId,
@@ -526,6 +562,12 @@ export function createSupabaseRepositories(): RepositoryBundle {
           size_bytes: report.sizeBytes,
           generated_at: report.generatedAt,
         });
+        if (error) {
+          logger.warn('supabase.report_metadata_insert_failed', {
+            assessmentId: report.assessmentId,
+            message: error.message,
+          });
+        }
         return report;
       },
       async listByAssessment(assessmentId: string): Promise<ReportMetadataRecord[]> {
@@ -556,7 +598,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .eq('idempotency_key', idempotencyKey)
           .not('status', 'in', '("COMPLETED","FAILED")')
           .maybeSingle();
-        if (error) throw new Error(`Database error checking duplicate job: ${error.message}`);
+        if (error) throw toDatabaseError('checking duplicate job', error);
         return data ? mapJobRow(data as Record<string, unknown>) : null;
       },
       async enqueue(job: AssessmentJobRecord): Promise<AssessmentJobRecord> {
@@ -579,7 +621,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           })
           .select('*')
           .single();
-        if (error) throw new Error(`Database error enqueuing job: ${error.message}`);
+        if (error) throw toDatabaseError('enqueuing job', error);
         return mapJobRow(data as Record<string, unknown>);
       },
       async claimNext(workerId: string, leaseSeconds: number): Promise<AssessmentJobRecord | null> {
@@ -624,7 +666,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
 
           if (selErr) {
             if (isMissingSchemaError(selErr)) {
-              throw new Error(
+              throw new DependencyUnavailableError(
                 'Supabase schema is not initialized (missing table public.assessment_jobs). Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor, or set DATABASE_MODE=demo.',
               );
             }
@@ -633,7 +675,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
                 `Database error claiming job: ${selErr.message}. Verify SUPABASE_SERVICE_ROLE_KEY matches SUPABASE_URL, or set DATABASE_MODE=demo.`,
               );
             }
-            throw new Error(`Database error claiming job: ${selErr.message}`);
+            throw toDatabaseError('claiming job', selErr);
           }
 
           for (const candidate of candidates ?? []) {
@@ -663,12 +705,12 @@ export function createSupabaseRepositories(): RepositoryBundle {
         }
 
         if (isMissingSchemaError(error)) {
-          throw new Error(
+          throw new DependencyUnavailableError(
             `Supabase schema is not initialized: ${error.message}. Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor, or set DATABASE_MODE=demo.`,
           );
         }
 
-        throw new Error(`Database error claiming job: ${error.message}`);
+        throw toDatabaseError('claiming job', error);
       },
       async updateStatus(jobId, status, patch): Promise<AssessmentJobRecord | null> {
         const db = getSupabaseAdminClient();
@@ -684,7 +726,7 @@ export function createSupabaseRepositories(): RepositoryBundle {
           .eq('id', jobId)
           .select('*')
           .maybeSingle();
-        if (error) throw new Error(`Database error updating job: ${error.message}`);
+        if (error) throw toDatabaseError('updating job', error);
         return data ? mapJobRow(data as Record<string, unknown>) : null;
       },
       async releaseExpiredLocks(): Promise<number> {
@@ -702,28 +744,44 @@ export function createSupabaseRepositories(): RepositoryBundle {
     async checkReadiness() {
       try {
         const db = getSupabaseAdminClient();
-        const { error } = await db.from('policies').select('id').limit(1);
-        if (error) {
-          if (isAuthError(error)) {
+        const requiredTables = [
+          'policies',
+          'profiles',
+          'applications',
+          'assessments',
+          'assessment_jobs',
+        ];
+        const missingTables: string[] = [];
+
+        for (const table of requiredTables) {
+          const { error } = await db.from(table).select('id').limit(1);
+          if (error) {
+            if (isAuthError(error)) {
+              return {
+                ok: false,
+                detail:
+                  'Supabase rejected the API key. Verify SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or set DATABASE_MODE=demo.',
+              };
+            }
+            if (isMissingSchemaError(error)) {
+              missingTables.push(`public.${table}`);
+              continue;
+            }
             return {
               ok: false,
-              detail:
-                'Supabase rejected the API key. Verify SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or set DATABASE_MODE=demo.',
+              detail: `Supabase query check failed on public.${table}: ${error.message}`,
             };
           }
-          if (isMissingSchemaError(error)) {
-            return {
-              ok: false,
-              detail:
-                'Supabase schema is not initialized (missing table public.policies). Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor, or set DATABASE_MODE=demo.',
-            };
-          }
+        }
+
+        if (missingTables.length > 0) {
           return {
             ok: false,
-            detail: `Supabase query check failed: ${error.message}`,
+            detail: `Supabase schema is not initialized (missing table${missingTables.length === 1 ? '' : 's'}: ${missingTables.join(', ')}). Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor.`,
           };
         }
-        return { ok: true, detail: 'Supabase PostgreSQL connection healthy.' };
+
+        return { ok: true, detail: 'Supabase PostgreSQL connection and required schema tables healthy.' };
       } catch {
         return { ok: false, detail: 'Unable to reach Supabase PostgreSQL.' };
       }

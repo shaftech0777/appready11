@@ -33,6 +33,10 @@ const envSchema = z.object({
   STORAGE_BUCKET: z.string().trim().min(1).default('appready-private'),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   CORS_ORIGINS: z.string().trim().optional().default(''),
+  REQUIRE_EMAIL_VERIFICATION: z
+    .string()
+    .optional()
+    .transform((v) => v === undefined || v === '' || (v.toLowerCase() !== 'false' && v !== '0')),
 });
 
 export interface AppConfig {
@@ -46,12 +50,16 @@ export interface AppConfig {
   geminiModel: string;
   geminiEnabled: boolean;
   geminiConfigured: boolean;
+  geminiStatus: 'configured' | 'missing_key' | 'disabled';
   githubToken: string;
   storageBucket: string;
   logLevel: 'debug' | 'info' | 'warn' | 'error';
   corsOrigins: string[];
   allowWorkspaceReset: boolean;
+  requireEmailVerification: boolean;
 }
+
+const PLACEHOLDER_KEY_RE = /^(MY_GEMINI_API_KEY|YOUR_.*|<.*>|CHANGEME|REPLACE_ME|NONE)$/i;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const parsed = envSchema.safeParse(env);
@@ -64,7 +72,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 
   const raw = parsed.data;
   const geminiKeyValid =
-    Boolean(raw.GEMINI_API_KEY) && raw.GEMINI_API_KEY !== 'MY_GEMINI_API_KEY';
+    Boolean(raw.GEMINI_API_KEY) &&
+    raw.GEMINI_API_KEY.length >= 10 &&
+    !PLACEHOLDER_KEY_RE.test(raw.GEMINI_API_KEY);
+  const geminiStatus: AppConfig['geminiStatus'] = !raw.GEMINI_ENABLED
+    ? 'disabled'
+    : geminiKeyValid
+      ? 'configured'
+      : 'missing_key';
 
   // Fail safely in supabase mode: never silently fall back to local JSON persistence
   if (raw.DATABASE_MODE === 'supabase') {
@@ -93,9 +108,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 
   const corsOrigins = raw.CORS_ORIGINS
     ? raw.CORS_ORIGINS.split(',')
-        .map((s) => s.trim())
+        .map((s) => s.trim().replace(/\/+$/, ''))
         .filter(Boolean)
     : [];
+
+  if (raw.NODE_ENV === 'production' && corsOrigins.includes('*')) {
+    throw new Error('CORS_ORIGINS must not contain wildcard "*" in production.');
+  }
 
   return {
     nodeEnv: raw.NODE_ENV,
@@ -107,12 +126,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     geminiApiKey: geminiKeyValid ? raw.GEMINI_API_KEY : '',
     geminiModel: raw.GEMINI_MODEL,
     geminiEnabled: raw.GEMINI_ENABLED,
-    geminiConfigured: raw.GEMINI_ENABLED && geminiKeyValid,
+    geminiConfigured: geminiStatus === 'configured',
+    geminiStatus,
     githubToken: raw.GITHUB_TOKEN,
     storageBucket: raw.STORAGE_BUCKET,
     logLevel: raw.LOG_LEVEL,
     corsOrigins,
     allowWorkspaceReset: raw.DATABASE_MODE === 'demo' && raw.NODE_ENV !== 'production',
+    requireEmailVerification: raw.REQUIRE_EMAIL_VERIFICATION,
   };
 }
 

@@ -5,7 +5,7 @@ import { AppBackdrop } from '../components/ui/AppBackdrop.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 
 export function ProtectedRoute() {
-  const { loading, isAuthenticated, authMode } = useAuth();
+  const { loading, isAuthenticated, isEmailVerified, supabaseUser, authMode } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -24,8 +24,13 @@ export function ProtectedRoute() {
     );
   }
 
-  if (authMode === 'supabase' && !isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+  if (authMode === 'supabase') {
+    if (supabaseUser && !isEmailVerified) {
+      return <Navigate to="/verify-email" replace />;
+    }
+    if (!isAuthenticated) {
+      return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+    }
   }
 
   return <Outlet />;

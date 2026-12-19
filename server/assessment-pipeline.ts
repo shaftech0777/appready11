@@ -7,6 +7,7 @@ import type {
 } from '../shared/types.ts';
 import { runSourceAnalysis } from './analyzers/cross-platform-analyzer.ts';
 import { generateAiExplanation } from './gemini-explainer.ts';
+import { generateEntityId } from './ids.ts';
 import { logger } from './logger.ts';
 import { getRepositories } from './repositories/index.ts';
 import {
@@ -128,8 +129,8 @@ export async function enqueueAssessmentJob(
   }
 
   const now = new Date().toISOString();
-  const assessmentId = `asm-${crypto.randomBytes(5).toString('hex')}`;
-  const jobId = `job-${crypto.randomBytes(5).toString('hex')}`;
+  const assessmentId = generateEntityId('asm');
+  const jobId = generateEntityId('job');
 
   const assessment: AssessmentRecord = {
     id: assessmentId,

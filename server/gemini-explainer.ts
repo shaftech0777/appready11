@@ -121,6 +121,13 @@ function classifyError(err: unknown): {
   if ((status && status >= 500) || lower.includes('econnreset') || lower.includes('network') || lower.includes('503')) {
     return { category: 'upstream_error', retryable: true, safeMessage: 'AI service is temporarily unavailable.' };
   }
+  if (status === 404 || lower.includes('not_found') || lower.includes('model not found')) {
+    return {
+      category: 'invalid_response',
+      retryable: false,
+      safeMessage: 'Configured AI model is unavailable or unsupported for this API endpoint.',
+    };
+  }
   if (status === 400 || status === 401 || status === 403 || lower.includes('api_key_invalid') || lower.includes('permission_denied')) {
     return { category: 'upstream_error', retryable: false, safeMessage: 'AI service credentials rejected or invalid request.' };
   }

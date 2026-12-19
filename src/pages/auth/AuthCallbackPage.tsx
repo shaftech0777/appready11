@@ -52,7 +52,16 @@ export function AuthCallbackPage() {
       if (!data.session) {
         if (active) {
           setStatus('error');
-          setMessage('No active session was returned. Try signing in manually.');
+          setMessage('No active session was returned. This verification link may have expired — request a new link or sign in manually.');
+        }
+        return;
+      }
+
+      const confirmed = Boolean(data.session.user?.email_confirmed_at || data.session.user?.confirmed_at);
+      if (!confirmed) {
+        if (active) {
+          setStatus('error');
+          setMessage('Your email address is not yet verified. Request a new verification link below.');
         }
         return;
       }
@@ -91,9 +100,14 @@ export function AuthCallbackPage() {
         {status === 'error' && (
           <div className="space-y-4">
             <ErrorBanner message={message} />
-            <Link to="/login" className="btn-brand inline-flex rounded-full px-6 py-3 text-sm font-bold">
-              Go to Login
-            </Link>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link to="/verify-email" className="btn-brand inline-flex rounded-full px-6 py-3 text-sm font-bold">
+                Resend Verification Link
+              </Link>
+              <Link to="/login" className="btn-brand-outline inline-flex rounded-full px-6 py-3 text-sm font-bold">
+                Go to Login
+              </Link>
+            </div>
           </div>
         )}
       </div>

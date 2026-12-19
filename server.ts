@@ -44,6 +44,7 @@ import {
   RateLimitError,
   ValidationError,
 } from './server/errors.ts';
+import { generateEntityId } from './server/ids.ts';
 import { generateAiExplanation } from './server/gemini-explainer.ts';
 import { fetchPublicGitHubRepository } from './server/github-ingestion.ts';
 import { logger } from './server/logger.ts';
@@ -188,8 +189,10 @@ export function createApp() {
 
   // Strict CORS allowlist (never wildcard '*' on authenticated APIs)
   app.use('/api', (req: Request, res: Response, next: NextFunction) => {
-    const origin = req.headers.origin;
-    if (origin && config.corsOrigins.includes(origin)) {
+    const rawOrigin = req.headers.origin;
+    const origin = rawOrigin ? rawOrigin.replace(/\/+$/, '') : undefined;
+    const allowed = Boolean(origin && config.corsOrigins.includes(origin));
+    if (allowed && origin) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Credentials', 'true');
@@ -203,7 +206,7 @@ export function createApp() {
       );
     }
     if (req.method === 'OPTIONS') {
-      res.status(origin && config.corsOrigins.includes(origin) ? 204 : 403).end();
+      res.status(allowed ? 204 : 403).end();
       return;
     }
     next();
@@ -223,7 +226,9 @@ export function createApp() {
       questionnaireVersion: QUESTIONNAIRE_VERSION,
       geminiConfigured: config.geminiConfigured,
       geminiEnabled: config.geminiEnabled,
+      geminiStatus: config.geminiStatus,
       geminiModel: config.geminiModel,
+      requireEmailVerification: config.requireEmailVerification,
       githubTokenConfigured: Boolean(config.githubToken),
       meta: { requestId: getRequestId(_req) },
     });
@@ -326,7 +331,7 @@ export function createApp() {
           createdAt: a.createdAt,
           completedAt: a.completedAt,
         })),
-        storageMode: 'local_workspace',
+        storageMode: storageModeLabel(config.databaseMode) as DashboardSummary['storageMode'],
         geminiConfigured: config.geminiConfigured,
         githubTokenConfigured: Boolean(config.githubToken),
       };
@@ -368,7 +373,7 @@ export function createApp() {
       const updated = await repos.users.upsertProfile({
         id: user.id,
         displayName: parsed.data.displayName,
-        email: parsed.data.email,
+        email: config.databaseMode === 'supabase' ? user.email : parsed.data.email,
         role: user.role,
       });
       res.json({
@@ -412,7 +417,7 @@ export function createApp() {
       const repos = getRepositories();
       const now = new Date().toISOString();
       const created = await repos.applications.create({
-        id: `app-${crypto.randomBytes(5).toString('hex')}`,
+        id: generateEntityId('app'),
         ownerId: user.id,
         name: parsed.data.name,
         bundleId: parsed.data.bundleId || undefined,
@@ -616,7 +621,7 @@ export function createApp() {
 
       const now = new Date().toISOString();
       const submission = await repos.questionnaires.saveSubmission({
-        id: `qsub-${crypto.randomBytes(5).toString('hex')}`,
+        id: generateEntityId('qsub'),
         applicationId: application.id,
         ownerId: user.id,
         version: QUESTIONNAIRE_VERSION,
@@ -692,7 +697,7 @@ export function createApp() {
       const platformDetection = detectProjectPlatform(inventory, bundle.files);
 
       const repository = await repos.repositories.create({
-        id: `repo-${crypto.randomBytes(5).toString('hex')}`,
+        id: generateEntityId('repo'),
         applicationId: application.id,
         ownerId: user.id,
         sourceType: 'sample_project',
@@ -767,7 +772,7 @@ export function createApp() {
           const platformDetection = detectProjectPlatform(extracted.inventory, extracted.files);
 
           const repository = await repos.repositories.create({
-            id: `repo-${crypto.randomBytes(5).toString('hex')}`,
+            id: generateEntityId('repo'),
             applicationId: application.id,
             ownerId: user.id,
             sourceType: 'zip_upload',
@@ -834,7 +839,7 @@ export function createApp() {
 
       const platformDetection = detectProjectPlatform(result.inventory, result.files);
       const repository = await repos.repositories.create({
-        id: `repo-${crypto.randomBytes(5).toString('hex')}`,
+        id: generateEntityId('repo'),
         applicationId: application.id,
         ownerId: user.id,
         sourceType: 'github_public',
@@ -1160,7 +1165,7 @@ export function createApp() {
 
       const pdf = generateAssessmentPdfBuffer(assessment);
       await repos.reports.recordGenerated({
-        id: `rpt-${crypto.randomBytes(5).toString('hex')}`,
+        id: generateEntityId('rpt'),
         assessmentId: assessment.id,
         ownerId: user.id,
         format: 'pdf',
@@ -1271,6 +1276,20 @@ export function createApp() {
     }
 
     const rawMsg = err instanceof Error ? err.message : 'Internal server error';
+    if (
+      /schema is not initialized|missing table|pgrst205|42p01|could not find the (table|function)|schema cache|does not exist/i.test(
+        rawMsg,
+      )
+    ) {
+      logger.error('api.schema_unavailable', { requestId, message: rawMsg });
+      res.status(503).json({
+        success: false,
+        error: 'Database schema is not initialized. Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor.',
+        errorCode: 'DEPENDENCY_UNAVAILABLE',
+        meta: { requestId },
+      });
+      return;
+    }
     logger.error('api.unhandled_error', { requestId, message: rawMsg });
     res.status(500).json({
       success: false,
@@ -1305,13 +1324,20 @@ async function bootstrap() {
   await startDurableJobWorker();
 
   const server = app.listen(config.port, '0.0.0.0', () => {
+    if (config.nodeEnv === 'production' && config.databaseMode === 'demo') {
+      logger.warn('server.demo_mode_in_production', {
+        message: 'DATABASE_MODE=demo is active in production. Set DATABASE_MODE=supabase for persistent multi-user accounts.',
+      });
+    }
     logger.info('server.started', {
       port: config.port,
       nodeEnv: config.nodeEnv,
       databaseMode: config.databaseMode,
       geminiEnabled: config.geminiEnabled,
       geminiConfigured: config.geminiConfigured,
+      geminiStatus: config.geminiStatus,
       geminiModel: config.geminiModel,
+      requireEmailVerification: config.requireEmailVerification,
       allowWorkspaceReset: config.allowWorkspaceReset,
     });
   });
