@@ -91,12 +91,18 @@ create index if not exists idx_assessment_jobs_owner
 create table if not exists public.assessment_explanations (
   id uuid primary key default gen_random_uuid(),
   assessment_id uuid not null references public.assessments (id) on delete cascade,
-  source text not null check (source in ('gemini', 'deterministic_fallback')),
+  source text not null check (source in ('groq', 'gemini', 'deterministic_fallback')),
   model_used text,
   prompt_version text,
   payload_json jsonb not null,
   generated_at timestamptz not null default now()
 );
+-- Ensure existing installations permit 'groq' alongside historic 'gemini' rows
+alter table public.assessment_explanations
+  drop constraint if exists assessment_explanations_source_check;
+alter table public.assessment_explanations
+  add constraint assessment_explanations_source_check
+  check (source in ('groq', 'gemini', 'deterministic_fallback'));
 create index if not exists idx_assessment_explanations_asm
   on public.assessment_explanations (assessment_id, generated_at desc);
 
@@ -209,6 +215,32 @@ create policy "Users read own assessment findings"
     join public.applications app on app.id = a.application_id
     where a.id = assessment_findings.assessment_id and app.owner_id = auth.uid()
   ));
+
+-- Seed public.policies reference catalog idempotently
+insert into public.policies (id, store, title, category, official_url, verification_status)
+values
+  ('gp-user-data-privacy', 'google_play', 'Google Play — User Data & Privacy Policy', 'Privacy & Data', 'https://support.google.com/googleplay/android-developer/', 'OFFICIAL_URL_MAPPED'),
+  ('gp-account-deletion', 'google_play', 'Google Play — Account Deletion Requirements', 'Accounts & Access', 'https://support.google.com/googleplay/android-developer/', 'OFFICIAL_URL_MAPPED'),
+  ('gp-permissions-sensitive', 'google_play', 'Google Play — Sensitive Permissions & APIs', 'Permissions', 'https://support.google.com/googleplay/android-developer/', 'OFFICIAL_URL_MAPPED'),
+  ('gp-target-api-level', 'google_play', 'Google Play — Target API Level Readiness', 'Build & Compatibility', 'https://support.google.com/googleplay/android-developer/', 'UNVERIFIED_MAPPING'),
+  ('gp-network-security', 'google_play', 'Google Play — App Security & Transport Protection', 'Security', 'https://support.google.com/googleplay/android-developer/', 'OFFICIAL_URL_MAPPED'),
+  ('gp-monetization-ugc-families', 'google_play', 'Google Play — Monetization, UGC & Families', 'Content & Safety', 'https://support.google.com/googleplay/android-developer/', 'OFFICIAL_URL_MAPPED'),
+  ('apple-app-privacy-manifest', 'apple_app_store', 'Apple App Store — Privacy Manifests & Data Disclosures', 'Privacy & Data', 'https://developer.apple.com/app-store/review/guidelines/', 'OFFICIAL_URL_MAPPED'),
+  ('apple-usage-descriptions', 'apple_app_store', 'Apple App Store — Purpose Strings (NSUsageDescription)', 'Permissions', 'https://developer.apple.com/app-store/review/guidelines/', 'OFFICIAL_URL_MAPPED'),
+  ('apple-account-deletion', 'apple_app_store', 'Apple App Store — Account Deletion Support', 'Accounts & Access', 'https://developer.apple.com/app-store/review/guidelines/', 'OFFICIAL_URL_MAPPED'),
+  ('apple-ats-security', 'apple_app_store', 'Apple App Store — App Transport Security (ATS)', 'Security', 'https://developer.apple.com/app-store/review/guidelines/', 'OFFICIAL_URL_MAPPED'),
+  ('apple-att-payments-ugc', 'apple_app_store', 'Apple App Store — Tracking, Payments & UGC Safety', 'Content & Safety', 'https://developer.apple.com/app-store/review/guidelines/', 'OFFICIAL_URL_MAPPED'),
+  ('appready-internal-disclaimer', 'appready_internal', 'AppReady AI — Assessment Scope & Disclaimer', 'Internal Standard', 'https://support.google.com/googleplay/android-developer/', 'INTERNAL_STANDARD')
+on conflict (id) do update set
+  store = excluded.store,
+  title = excluded.title,
+  category = excluded.category,
+  official_url = excluded.official_url,
+  verification_status = excluded.verification_status;
+
+grant usage on schema public to service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
 
 -- 8. Schema version tracking & PostgREST cache reload --------------------------
 create table if not exists public.schema_migrations (

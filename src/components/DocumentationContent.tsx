@@ -31,7 +31,7 @@ const DOC_SECTIONS = [
     id: 'findings',
     title: 'Understanding Findings',
     content:
-      'Each rule outputs PASS, FAIL, NEEDS_REVIEW, or NOT_APPLICABLE, categorized as store_policy, technical_security, or informational. When files or declarations are missing, rules return NEEDS_REVIEW instead of assuming compliance. Gemini Helium explanations remain separate and never overwrite deterministic verdicts.',
+      'Each rule outputs PASS, FAIL, NEEDS_REVIEW, or NOT_APPLICABLE, categorized as store_policy, technical_security, or informational. When files or declarations are missing, rules return NEEDS_REVIEW instead of assuming compliance. Groq AI explanations remain separate and never overwrite deterministic verdicts.',
   },
   {
     id: 'reports',

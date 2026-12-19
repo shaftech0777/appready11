@@ -88,9 +88,13 @@ export function SettingsPage() {
                   <dd className="font-mono text-white mt-0.5">{health?.questionnaireVersion || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-400">AI explanations</dt>
+                  <dt className="text-xs text-slate-400">AI report explanations (Groq)</dt>
                   <dd className="font-medium text-white mt-0.5">
-                    {health?.geminiConfigured ? 'Configured on server' : 'Deterministic fallback only'}
+                    {health?.groqConfigured
+                      ? `Configured (${health.groqModel || 'server model'})`
+                      : health?.groqStatus === 'disabled'
+                        ? 'Disabled on server'
+                        : 'Deterministic summary only'}
                   </dd>
                 </div>
               </dl>

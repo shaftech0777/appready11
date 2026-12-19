@@ -13,6 +13,7 @@ const REDACTED_KEYS = new Set([
   'password',
   'apikey',
   'api_key',
+  'groq_api_key',
   'gemini_api_key',
   'github_token',
   'supabase_service_role_key',
@@ -28,7 +29,9 @@ function redactValue(value: unknown, depth = 0): unknown {
   if (depth > 5 || value === null || value === undefined) return value;
   if (typeof value === 'string') {
     if (value.length > 500) return `${value.slice(0, 120)}...[truncated:${value.length}]`;
-    return value.replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]');
+    return value
+      .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
+      .replace(/gsk_[A-Za-z0-9_-]{12,}/g, 'gsk_[REDACTED]');
   }
   if (typeof value === 'number' || typeof value === 'boolean') return value;
   if (Array.isArray(value)) return value.slice(0, 20).map((item) => redactValue(item, depth + 1));

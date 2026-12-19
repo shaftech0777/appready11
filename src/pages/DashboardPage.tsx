@@ -68,37 +68,43 @@ export function DashboardPage() {
         ) : (
           <>
             {/* Real backend KPI metrics */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="surface-card rounded-2xl p-5">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+              <div className="surface-card rounded-2xl p-4 sm:p-5">
                 <div className="text-xs text-slate-400">Applications</div>
-                <div className="font-display text-3xl font-bold text-white mt-2 tabular-nums">
+                <div className="font-display text-2xl sm:text-3xl font-bold text-white mt-1.5 sm:mt-2 tabular-nums">
                   {summary?.totalApplications ?? 0}
                 </div>
               </div>
-              <div className="surface-card rounded-2xl p-5">
-                <div className="text-xs text-slate-400">Completed Assessments</div>
-                <div className="font-display text-3xl font-bold text-[#00E676] mt-2 tabular-nums">
+              <div className="surface-card rounded-2xl p-4 sm:p-5">
+                <div className="text-xs text-slate-400">Completed</div>
+                <div className="font-display text-2xl sm:text-3xl font-bold text-[#00E676] mt-1.5 sm:mt-2 tabular-nums">
                   {summary?.completedAssessments ?? 0}
                 </div>
               </div>
-              <div className="surface-card rounded-2xl p-5">
+              <div className="surface-card rounded-2xl p-4 sm:p-5">
+                <div className="text-xs text-slate-400">Pending</div>
+                <div className="font-display text-2xl sm:text-3xl font-bold text-[#00E5FF] mt-1.5 sm:mt-2 tabular-nums">
+                  {summary?.pendingAssessments ?? 0}
+                </div>
+              </div>
+              <div className="surface-card rounded-2xl p-4 sm:p-5">
                 <div className="text-xs text-slate-400">Requiring Review</div>
-                <div className="font-display text-3xl font-bold text-amber-300 mt-2 tabular-nums">
+                <div className="font-display text-2xl sm:text-3xl font-bold text-amber-300 mt-1.5 sm:mt-2 tabular-nums">
                   {summary?.requiringReviewCount ?? 0}
                 </div>
               </div>
-              <div className="surface-card rounded-2xl p-5">
-                <div className="text-xs text-slate-400">High or Critical Risk</div>
-                <div className="font-display text-3xl font-bold text-rose-400 mt-2 tabular-nums">
+              <div className="surface-card rounded-2xl p-4 sm:p-5 col-span-2 lg:col-span-1">
+                <div className="text-xs text-slate-400">High or Critical</div>
+                <div className="font-display text-2xl sm:text-3xl font-bold text-rose-400 mt-1.5 sm:mt-2 tabular-nums">
                   {summary?.highOrCriticalRiskCount ?? 0}
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
               {/* Recent Assessments */}
               <section className="lg:col-span-7 surface-card rounded-2xl overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-500/15 flex items-center justify-between">
+                <div className="px-4 sm:px-6 py-4 border-b border-slate-500/15 flex items-center justify-between">
                   <h2 className="font-display text-base font-semibold text-white">Recent Assessments</h2>
                   <Link to="/history" className="text-xs font-semibold text-[#00E5FF] hover:text-[#00E676]">
                     View all
@@ -115,7 +121,7 @@ export function DashboardPage() {
                             ? `/assessments/${encodeURIComponent(item.id)}/results`
                             : `/assessments/${encodeURIComponent(item.id)}/progress`
                         }
-                        className="px-6 py-4 flex items-center justify-between gap-4 hover:bg-slate-800/30 transition-colors"
+                        className="px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 hover:bg-slate-800/30 transition-colors"
                       >
                         <div className="min-w-0">
                           <div className="font-medium text-white text-sm truncate">{item.applicationName}</div>
@@ -124,7 +130,7 @@ export function DashboardPage() {
                             {new Date(item.createdAt).toLocaleDateString()}
                           </div>
                         </div>
-                        <div className="flex items-center gap-3 shrink-0">
+                        <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                           <RiskLevelLabel level={item.riskLevel} />
                           <ArrowRight className="w-4 h-4 text-slate-500" />
                         </div>

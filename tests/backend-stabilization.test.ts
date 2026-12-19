@@ -9,7 +9,7 @@ import {
   resetWorkerStateForTests,
 } from '../server/assessment-pipeline.ts';
 import { loadConfig, resetConfigCacheForTests } from '../server/config.ts';
-import { clearExplanationCacheForTests, generateAiExplanation } from '../server/gemini-explainer.ts';
+import { clearExplanationCacheForTests, generateAiExplanation } from '../server/groq-explainer.ts';
 import {
   fetchPublicGitHubRepository,
   isPrivateOrReservedIp,
@@ -120,7 +120,7 @@ describe('Configuration & Fail-Safe Database Mode', () => {
   it('defaults to demo mode safely without secrets', () => {
     const cfg = loadConfig({ NODE_ENV: 'test', DATABASE_MODE: 'demo' });
     expect(cfg.databaseMode).toBe('demo');
-    expect(cfg.geminiModel).toBe('gemini-helium');
+    expect(cfg.groqModel).toBe('openai/gpt-oss-20b');
     expect(cfg.allowWorkspaceReset).toBe(true);
   });
 
@@ -219,20 +219,22 @@ describe('Demo Repository Layer (CRUD, Pagination, Search, Isolation)', () => {
   });
 });
 
-describe('Gemini Explainer Hardening (Mocked — Zero Paid Calls)', () => {
+describe('Groq Explainer Hardening (Mocked — Zero External Calls)', () => {
   beforeEach(() => {
     clearExplanationCacheForTests();
   });
 
-  it('returns validated Gemini explanation and filters out hallucinated finding IDs', async () => {
+  it('returns validated Groq explanation and filters out hallucinated finding IDs', async () => {
     const assessment = makeAssessment();
     const result = await generateAiExplanation(assessment, {
       focus: 'all',
-      invoker: async () =>
-        JSON.stringify({
+      invoker: async () => ({
+        content: JSON.stringify({
           executiveSummary: 'The app has one target SDK check that needs attention before submission.',
           uncertaintyNote: 'Static analysis cannot verify runtime behavior.',
           priorityActions: ['Update targetSdkVersion in build.gradle.'],
+          platformAdvice: 'Confirm target API level in Google Play Console.',
+          conclusion: 'Resolve the target SDK issue before submitting.',
           findingExplanations: [
             {
               findingId: 'find-1',
@@ -248,23 +250,27 @@ describe('Gemini Explainer Hardening (Mocked — Zero Paid Calls)', () => {
             },
           ],
         }),
+        usage: { promptTokens: 120, completionTokens: 80, totalTokens: 200 },
+      }),
     });
 
-    expect(result.source).toBe('gemini');
-    expect(result.promptVersion).toBe('2026.1.0');
+    expect(result.source).toBe('groq');
+    expect(result.promptVersion).toBe('2026.2.0');
+    expect(result.usage?.totalTokens).toBe(200);
     expect(result.findingExplanations.map((f) => f.findingId)).toEqual(['find-1']);
   });
 
   it('falls back cleanly on malformed JSON and schema mismatch', async () => {
     const assessment = makeAssessment();
     const malformed = await generateAiExplanation(assessment, {
-      invoker: async () => '{not-valid-json',
+      maxRetries: 0,
+      invoker: async () => ({ content: '{not-valid-json' }),
     });
     expect(malformed.source).toBe('deterministic_fallback');
     expect(malformed.errorCategory).toBe('parse_error');
 
     const badSchema = await generateAiExplanation(assessment, {
-      invoker: async () => JSON.stringify({ executiveSummary: 'hi' }),
+      invoker: async () => ({ content: JSON.stringify({ executiveSummary: 'hi' }) }),
     });
     expect(badSchema.source).toBe('deterministic_fallback');
     expect(badSchema.errorCategory).toBe('invalid_response');
@@ -279,29 +285,31 @@ describe('Gemini Explainer Hardening (Mocked — Zero Paid Calls)', () => {
       invoker: async () => {
         calls += 1;
         if (calls === 1) {
-          const err = new Error('RESOURCE_EXHAUSTED') as Error & { status: number };
+          const err = new Error('rate_limit_exceeded') as Error & { status: number };
           err.status = 429;
           throw err;
         }
-        return JSON.stringify({
-          executiveSummary: 'Recovered after transient rate limit retry successfully.',
-          uncertaintyNote: 'Manual store console verification is still recommended.',
-          priorityActions: ['Upgrade targetSdkVersion.'],
-          findingExplanations: [],
-        });
+        return {
+          content: JSON.stringify({
+            executiveSummary: 'Recovered after transient rate limit retry successfully.',
+            uncertaintyNote: 'Manual store console verification is still recommended.',
+            priorityActions: ['Upgrade targetSdkVersion.'],
+            findingExplanations: [],
+          }),
+        };
       },
     });
     expect(calls).toBe(2);
-    expect(result.source).toBe('gemini');
+    expect(result.source).toBe('groq');
   });
 
-  it('falls back with timeout/rate_limited category when retries are exhausted', async () => {
+  it('falls back with timeout category when retries are exhausted', async () => {
     const assessment = makeAssessment();
     const timedOut = await generateAiExplanation(assessment, {
       retryBaseMs: 5,
       maxRetries: 1,
       invoker: async () => {
-        throw new Error('Gemini request timeout');
+        throw new Error('Groq request timeout');
       },
     });
     expect(timedOut.source).toBe('deterministic_fallback');

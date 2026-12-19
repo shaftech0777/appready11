@@ -256,15 +256,22 @@ export interface AiFindingExplanation {
 }
 
 export interface AiExplanationReport {
-  source: 'gemini' | 'deterministic_fallback';
+  source: 'groq' | 'gemini' | 'deterministic_fallback';
   modelUsed?: string;
   promptVersion?: string;
   cacheHit?: boolean;
+  usage?: {
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+  };
   errorCategory?: 'missing_key' | 'disabled' | 'timeout' | 'rate_limited' | 'invalid_response' | 'upstream_error' | 'parse_error';
   generatedAt: string;
   executiveSummary: string;
   uncertaintyNote: string;
   priorityActions: string[];
+  platformAdvice?: string;
+  conclusion?: string;
   findingExplanations: AiFindingExplanation[];
   disclaimer: string;
   fallbackReason?: string;
@@ -323,6 +330,7 @@ export interface AssessmentJobRecord {
 export interface DashboardSummary {
   totalApplications: number;
   completedAssessments: number;
+  pendingAssessments: number;
   requiringReviewCount: number;
   highOrCriticalRiskCount: number;
   recentAssessments: Array<{
@@ -338,8 +346,9 @@ export interface DashboardSummary {
     createdAt: string;
     completedAt?: string;
   }>;
-  storageMode: 'local_workspace';
-  geminiConfigured: boolean;
+  storageMode: 'local_workspace' | 'supabase';
+  groqConfigured: boolean;
+  groqStatus?: 'configured' | 'missing_key' | 'disabled';
   githubTokenConfigured: boolean;
 }
 

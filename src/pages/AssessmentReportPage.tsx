@@ -137,9 +137,49 @@ export function AssessmentReportPage() {
             )}
 
             {report.aiExplanation && (
-              <section className="space-y-2 border-t border-slate-500/15 pt-6">
-                <h2 className="font-display text-lg font-semibold text-white">Narrative Overview</h2>
+              <section className="space-y-3 border-t border-slate-500/15 pt-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-display text-lg font-semibold text-white">Narrative Overview</h2>
+                  <span className="text-xs text-slate-400">
+                    {report.aiExplanation.source === 'groq'
+                      ? `Groq (${report.aiExplanation.modelUsed || 'server model'})`
+                      : 'Deterministic rule-engine summary'}
+                  </span>
+                </div>
                 <p className="text-sm text-slate-300 leading-relaxed">{report.aiExplanation.executiveSummary}</p>
+                {report.aiExplanation.priorityActions.length > 0 && (
+                  <ul className="list-disc list-inside space-y-1 text-xs text-slate-300">
+                    {report.aiExplanation.priorityActions.map((act, i) => (
+                      <li key={i}>{act}</li>
+                    ))}
+                  </ul>
+                )}
+                {report.aiExplanation.platformAdvice && (
+                  <p className="text-xs text-slate-300">
+                    <span className="font-semibold text-white">Platform preparation: </span>
+                    {report.aiExplanation.platformAdvice}
+                  </p>
+                )}
+                {report.aiExplanation.conclusion && (
+                  <p className="text-xs text-slate-200">
+                    <span className="font-semibold text-white">Conclusion: </span>
+                    {report.aiExplanation.conclusion}
+                  </p>
+                )}
+                <p className="text-xs text-slate-400 italic">{report.aiExplanation.uncertaintyNote}</p>
+              </section>
+            )}
+
+            {report.missingInformation.length > 0 && (
+              <section className="space-y-2 border-t border-slate-500/15 pt-6">
+                <h2 className="font-display text-sm font-semibold text-amber-300">
+                  Unresolved or Missing Evidence ({report.missingInformation.length})
+                </h2>
+                <ul className="list-disc list-inside space-y-1 text-xs text-slate-300">
+                  {report.missingInformation.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
               </section>
             )}
 

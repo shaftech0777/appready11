@@ -569,7 +569,7 @@ export function NewApplicationWizardPage() {
             <div className="space-y-5">
               <h2 className="font-display text-xl font-bold text-white">6. Start Assessment</h2>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Launch the deterministic compliance engine against your saved answers and submitted source code. You can optionally generate separate plain-language Gemini Helium explanations during the run.
+                Launch the deterministic compliance engine against your saved answers and submitted source code. You can optionally generate separate plain-language Groq AI explanations during the run.
               </p>
               <label className="surface-inset rounded-2xl p-4 flex items-start gap-3 cursor-pointer">
                 <input
@@ -579,7 +579,7 @@ export function NewApplicationWizardPage() {
                   className="mt-1 accent-[#00E676]"
                 />
                 <div>
-                  <div className="text-sm font-semibold text-white">Include Gemini Helium explanations</div>
+                  <div className="text-sm font-semibold text-white">Include Groq AI explanations</div>
                   <div className="text-xs text-slate-400 mt-0.5">
                     Explains findings in plain English without changing rule statuses, severities, or evidence.
                   </div>

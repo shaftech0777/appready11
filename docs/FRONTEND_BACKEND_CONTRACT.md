@@ -53,11 +53,11 @@ Error codes: `VALIDATION_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), 
 
 | Method | Endpoint | Auth | Notes |
 |---|---|---|---|
-| `GET` | `/health` | No | Liveness, versions, `databaseMode`, `geminiConfigured` |
+| `GET` | `/health` | No | Liveness, versions, `databaseMode`, `groqConfigured`, `groqStatus`, `groqModel` |
 | `GET` | `/ready` | No | Persistence readiness (`200` or `503`) |
 | `GET` | `/auth/me` | Yes | Current user profile |
 | `POST` | `/auth/logout` | Optional | Best-effort server JWT revocation |
-| `GET` | `/dashboard` | Yes | Aggregated workspace metrics |
+| `GET` | `/dashboard` | Yes | Aggregated workspace metrics including `pendingAssessments` |
 | `GET/PATCH` | `/profile` | Yes | Read/update display name and email |
 | `POST` | `/workspace/reset` | Yes | `demo` + non-production only (`403` otherwise) |
 | `GET/POST` | `/applications` | Yes | Paginated list (`page`, `limit`, `sort`, `order`, `search`) / create |
@@ -78,7 +78,7 @@ Error codes: `VALIDATION_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), 
 | `GET` | `/assessments/:id/status` | Yes | Poll job status & steps |
 | `GET` | `/assessments/:id/results` | Yes | Complete findings, evidence & risk summary |
 | `GET` | `/assessments/:id/findings` | Yes | Filter (`status`, `severity`, `platform`, `findingKind`) + paginate |
-| `POST` | `/assessments/:id/explain` | Yes | Optional Gemini explanation with deterministic fallback |
+| `POST` | `/assessments/:id/explain` | Yes | Optional Groq AI explanation with deterministic fallback |
 | `GET` | `/reports/:id` | Yes | Report JSON + PDF generation metadata history |
 | `GET` | `/reports/:id/pdf` | Yes | Download PDF (`X-Content-Type-Options: nosniff`, `private, no-store`) |
 | `GET` | `/policies`, `/policies/:id`, `/rules` | No | Official policy references & deterministic rule inventory |
@@ -96,7 +96,7 @@ Submitting identical `{ applicationId, submissionId, includeAiExplanation }` whi
 
 - `findingKind`: `'store_policy' | 'technical_security' | 'informational'`
 - `status`: `'PASS' | 'FAIL' | 'NEEDS_REVIEW' | 'NOT_APPLICABLE'`
-- Gemini explanations (`model: gemini-helium`) only summarize existing deterministic findings. Missing keys, timeouts, rate limits, malformed JSON, or schema mismatches fall back cleanly to `source: 'deterministic_fallback'` without changing rule verdicts.
+- Groq AI explanations (default model: `openai/gpt-oss-20b`) only summarize existing deterministic findings. Missing keys, timeouts, rate limits, malformed JSON, or schema mismatches fall back cleanly to `source: 'deterministic_fallback'` without changing rule verdicts. Historic database rows may still carry `source: 'gemini'`.
 
 ## 6. Quick Examples
 

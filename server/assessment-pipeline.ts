@@ -6,7 +6,7 @@ import type {
   QuestionnaireAnswers,
 } from '../shared/types.ts';
 import { runSourceAnalysis } from './analyzers/cross-platform-analyzer.ts';
-import { generateAiExplanation } from './gemini-explainer.ts';
+import { generateAiExplanation } from './groq-explainer.ts';
 import { generateEntityId } from './ids.ts';
 import { logger } from './logger.ts';
 import { getRepositories } from './repositories/index.ts';

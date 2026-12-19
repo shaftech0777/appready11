@@ -1,6 +1,6 @@
 # AppReady AI — Hackathon MVP
 
-AppReady AI helps mobile developers evaluate submission readiness for **Google Play** and **Apple App Store** using dynamic conditional questionnaires, static Android and iOS source-code inspection, a deterministic TypeScript rule engine, optional Gemini explanations, and downloadable PDF reports.
+AppReady AI helps mobile developers evaluate submission readiness for **Google Play** and **Apple App Store** using dynamic conditional questionnaires, static Android and iOS source-code inspection, a deterministic TypeScript rule engine, optional Groq AI explanations, and downloadable PDF reports.
 
 > **Disclaimer:** AppReady AI provides pre-submission readiness guidance only. It is not affiliated with Google or Apple, does not provide legal advice, and never guarantees store approval.
 
@@ -19,9 +19,9 @@ Express TypeScript Backend (server.ts)
         │     ├── iOS Analyzer (Info.plist, PrivacyInfo.xcprivacy, Entitlements, Podfile)
         │     └── Cross-Platform Orchestrator (Flutter / React Native)
         ├── Deterministic Rule Engine & Risk Classifier (server/rule-engine.ts)
-        ├── Optional Gemini Explainer (@google/genai, gemini-helium)
+        ├── Optional Groq AI Explainer (api.groq.com, openai/gpt-oss-20b)
         ├── PDF Generator (jsPDF)
-        └── Local Server Store (data/appready-store.json)
+        └── Dual Persistence (Supabase PostgreSQL + Local JSON Demo Store)
 ```
 
 ## Database ERD (Future Supabase Migration)
@@ -51,9 +51,11 @@ npm run build    # Builds production frontend assets
 
 Copy `.env.example` to `.env`:
 
-- `GEMINI_API_KEY` *(optional)* — Server-side only key for plain-language Gemini explanations. When unset, deterministic fallback explanations are shown.
+- `GROQ_API_KEY` *(optional)* — Server-side only key for plain-language Groq AI explanations. When unset, deterministic fallback explanations are shown.
+- `GROQ_MODEL` *(optional)* — Defaults to `openai/gpt-oss-20b` (supports strict JSON schema output). Other Groq models automatically fall back to `json_object` mode with Zod validation.
+- `GROQ_ENABLED` *(optional)* — Defaults to `true`. Set to `false` to disable external Groq API calls.
 - `GITHUB_TOKEN` *(optional)* — Raises GitHub API rate limits for public repo inspection.
-- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` *(optional future migration)*.
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` — Required when `DATABASE_MODE=supabase`. Run `docs/supabase-schema.sql` followed by `docs/migrations/001_backend_stabilization.sql` in the Supabase SQL Editor.
 
 ## Known Limitations
 
@@ -67,5 +69,5 @@ Copy `.env.example` to `.env`:
 1. Open **AppReady AI** and click **Open Workspace**.
 2. Inspect the pre-seeded **FieldPulse Tracker (Sample Android)**, **QuietNote Journal (Sample iOS)**, and **LedgerMini (Clean Flutter Sample)** assessments.
 3. Click **New Assessment**, create an app, complete the conditional bubble questionnaire, load a sample project (or download and re-upload its `.zip` archive), and run the live assessment.
-4. Click **Explain Findings** for optional Gemini summaries (or deterministic fallback).
+4. Click **Explain Findings** for optional Groq AI summaries (or deterministic fallback).
 5. Click **Download PDF Report** to export the evidence-based compliance report.

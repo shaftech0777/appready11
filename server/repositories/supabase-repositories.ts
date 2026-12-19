@@ -33,8 +33,12 @@ function isMissingRpcError(err: { code?: string; message: string }): boolean {
 function isMissingSchemaError(err: { code?: string; message: string }): boolean {
   return (
     err.code === 'PGRST205' ||
+    err.code === 'PGRST204' ||
     err.code === '42P01' ||
-    /could not find the table|relation .* does not exist|schema cache/i.test(err.message)
+    err.code === '42703' ||
+    /could not find the table|could not find the .* column|relation .* does not exist|column .* does not exist|schema cache/i.test(
+      err.message,
+    )
   );
 }
 
@@ -744,17 +748,22 @@ export function createSupabaseRepositories(): RepositoryBundle {
     async checkReadiness() {
       try {
         const db = getSupabaseAdminClient();
-        const requiredTables = [
-          'policies',
-          'profiles',
-          'applications',
-          'assessments',
-          'assessment_jobs',
+        const schemaChecks: Array<{ table: string; columns: string }> = [
+          { table: 'policies', columns: 'id,store,title' },
+          { table: 'profiles', columns: 'id,email,display_name,role' },
+          { table: 'applications', columns: 'id,owner_id,latest_risk_level,latest_assessment_id' },
+          { table: 'questionnaire_answers', columns: 'id,application_id,owner_id' },
+          { table: 'repository_submissions', columns: 'id,application_id,owner_id,extracted_files_json' },
+          { table: 'assessments', columns: 'id,application_id,owner_id,job_status,evidence_json,findings_json' },
+          { table: 'assessment_jobs', columns: 'id,assessment_id,owner_id,idempotency_key,locked_until' },
+          { table: 'assessment_explanations', columns: 'id,assessment_id,source' },
+          { table: 'assessment_reports', columns: 'id,assessment_id,owner_id' },
         ];
         const missingTables: string[] = [];
+        const columnIssues: string[] = [];
 
-        for (const table of requiredTables) {
-          const { error } = await db.from(table).select('id').limit(1);
+        for (const check of schemaChecks) {
+          const { error } = await db.from(check.table).select(check.columns).limit(1);
           if (error) {
             if (isAuthError(error)) {
               return {
@@ -763,25 +772,40 @@ export function createSupabaseRepositories(): RepositoryBundle {
                   'Supabase rejected the API key. Verify SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or set DATABASE_MODE=demo.',
               };
             }
+            if (
+              error.code === 'PGRST204' ||
+              error.code === '42703' ||
+              /could not find the .* column|column .* does not exist/i.test(error.message)
+            ) {
+              columnIssues.push(`public.${check.table} (${error.message})`);
+              continue;
+            }
             if (isMissingSchemaError(error)) {
-              missingTables.push(`public.${table}`);
+              missingTables.push(`public.${check.table}`);
               continue;
             }
             return {
               ok: false,
-              detail: `Supabase query check failed on public.${table}: ${error.message}`,
+              detail: `Supabase query check failed on public.${check.table}: ${error.message}`,
             };
           }
         }
 
-        if (missingTables.length > 0) {
+        if (missingTables.length > 0 || columnIssues.length > 0) {
+          const parts: string[] = [];
+          if (missingTables.length > 0) {
+            parts.push(`missing table${missingTables.length === 1 ? '' : 's'}: ${missingTables.join(', ')}`);
+          }
+          if (columnIssues.length > 0) {
+            parts.push(`column mismatch: ${columnIssues.join('; ')}`);
+          }
           return {
             ok: false,
-            detail: `Supabase schema is not initialized (missing table${missingTables.length === 1 ? '' : 's'}: ${missingTables.join(', ')}). Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor.`,
+            detail: `Supabase schema is not initialized (${parts.join(' | ')}). Run docs/supabase-complete-setup.sql (or docs/supabase-schema.sql followed by docs/migrations/001_backend_stabilization.sql) in the Supabase SQL Editor.`,
           };
         }
 
-        return { ok: true, detail: 'Supabase PostgreSQL connection and required schema tables healthy.' };
+        return { ok: true, detail: 'Supabase PostgreSQL connection, tables, and required columns healthy.' };
       } catch {
         return { ok: false, detail: 'Unable to reach Supabase PostgreSQL.' };
       }

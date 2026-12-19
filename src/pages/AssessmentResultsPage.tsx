@@ -109,9 +109,9 @@ export function AssessmentResultsPage() {
       const res = await api.requestAiExplanation(id, 'all');
       setAssessment((prev) => (prev ? { ...prev, aiExplanation: res.aiExplanation } : prev));
       notify(
-        res.aiExplanation.source === 'gemini'
-          ? 'Gemini AI explanation generated.'
-          : 'Deterministic guidance generated (AI unavailable).',
+        res.aiExplanation.source === 'groq'
+          ? 'Groq AI explanation generated.'
+          : 'Deterministic summary generated (AI unavailable).',
         'info',
       );
     } catch (err) {
@@ -221,7 +221,7 @@ export function AssessmentResultsPage() {
               This is an evidence-based readiness assessment, not an official Google Play or Apple App Store approval guarantee. Missing evidence is reported as <strong>Needs review</strong>.
             </InfoBanner>
 
-            {/* Separate Gemini AI Advisory Card */}
+            {/* Separate Groq AI Advisory Card */}
             <section className="surface-card-glow rounded-2xl p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -252,8 +252,18 @@ export function AssessmentResultsPage() {
               {assessment.aiExplanation ? (
                 <div className="space-y-3 text-sm text-slate-200 leading-relaxed">
                   <div className="text-xs text-slate-400">
-                    Source: {assessment.aiExplanation.source === 'gemini' ? `Gemini (${assessment.aiExplanation.modelUsed || 'server model'})` : 'Deterministic fallback'} · {new Date(assessment.aiExplanation.generatedAt).toLocaleString()}
+                    Source:{' '}
+                    {assessment.aiExplanation.source === 'groq'
+                      ? `Groq (${assessment.aiExplanation.modelUsed || 'server model'})`
+                      : assessment.aiExplanation.source === 'gemini'
+                        ? `Legacy AI (${assessment.aiExplanation.modelUsed || 'server model'})`
+                        : 'Deterministic rule-engine summary'}{' '}
+                    · {new Date(assessment.aiExplanation.generatedAt).toLocaleString()}
+                    {assessment.aiExplanation.cacheHit ? ' · Cached' : ''}
                   </div>
+                  {assessment.aiExplanation.fallbackReason && (
+                    <p className="text-xs text-amber-300">{assessment.aiExplanation.fallbackReason}</p>
+                  )}
                   <p>{assessment.aiExplanation.executiveSummary}</p>
                   {assessment.aiExplanation.priorityActions.length > 0 && (
                     <div>
@@ -264,6 +274,18 @@ export function AssessmentResultsPage() {
                         ))}
                       </ul>
                     </div>
+                  )}
+                  {assessment.aiExplanation.platformAdvice && (
+                    <p className="text-xs text-slate-300">
+                      <span className="font-semibold text-white">Platform preparation: </span>
+                      {assessment.aiExplanation.platformAdvice}
+                    </p>
+                  )}
+                  {assessment.aiExplanation.conclusion && (
+                    <p className="text-xs text-slate-200">
+                      <span className="font-semibold text-white">Conclusion: </span>
+                      {assessment.aiExplanation.conclusion}
+                    </p>
                   )}
                   <p className="text-xs text-slate-400 italic">{assessment.aiExplanation.uncertaintyNote}</p>
                 </div>

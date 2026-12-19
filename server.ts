@@ -45,7 +45,7 @@ import {
   ValidationError,
 } from './server/errors.ts';
 import { generateEntityId } from './server/ids.ts';
-import { generateAiExplanation } from './server/gemini-explainer.ts';
+import { generateAiExplanation } from './server/groq-explainer.ts';
 import { fetchPublicGitHubRepository } from './server/github-ingestion.ts';
 import { logger } from './server/logger.ts';
 import {
@@ -224,10 +224,10 @@ export function createApp() {
       ruleEngineVersion: RULE_ENGINE_VERSION,
       policySnapshotVersion: POLICY_SNAPSHOT_VERSION,
       questionnaireVersion: QUESTIONNAIRE_VERSION,
-      geminiConfigured: config.geminiConfigured,
-      geminiEnabled: config.geminiEnabled,
-      geminiStatus: config.geminiStatus,
-      geminiModel: config.geminiModel,
+      groqConfigured: config.groqConfigured,
+      groqEnabled: config.groqEnabled,
+      groqStatus: config.groqStatus,
+      groqModel: config.groqModel,
       requireEmailVerification: config.requireEmailVerification,
       githubTokenConfigured: Boolean(config.githubToken),
       meta: { requestId: getRequestId(_req) },
@@ -247,7 +247,8 @@ export function createApp() {
         databaseMode: repos.mode,
         detail: readiness.detail,
         workerPaused: worker.paused,
-        geminiConfigured: config.geminiConfigured,
+        groqConfigured: config.groqConfigured,
+        groqStatus: config.groqStatus,
         meta: { requestId: getRequestId(req) },
       });
     }),
@@ -306,6 +307,9 @@ export function createApp() {
       });
 
       const completed = assessmentsPage.items.filter((a) => a.jobStatus === 'COMPLETED');
+      const pending = assessmentsPage.items.filter(
+        (a) => a.jobStatus !== 'COMPLETED' && a.jobStatus !== 'FAILED',
+      );
       const requiringReviewCount = completed.filter(
         (a) => (a.riskSummary?.counts.NEEDS_REVIEW ?? 0) > 0,
       ).length;
@@ -316,6 +320,7 @@ export function createApp() {
       const summary: DashboardSummary = {
         totalApplications: appsPage.total,
         completedAssessments: completed.length,
+        pendingAssessments: pending.length,
         requiringReviewCount,
         highOrCriticalRiskCount,
         recentAssessments: assessmentsPage.items.slice(0, 8).map((a) => ({
@@ -332,7 +337,8 @@ export function createApp() {
           completedAt: a.completedAt,
         })),
         storageMode: storageModeLabel(config.databaseMode) as DashboardSummary['storageMode'],
-        geminiConfigured: config.geminiConfigured,
+        groqConfigured: config.groqConfigured,
+        groqStatus: config.groqStatus,
         githubTokenConfigured: Boolean(config.githubToken),
       };
 
@@ -1333,10 +1339,10 @@ async function bootstrap() {
       port: config.port,
       nodeEnv: config.nodeEnv,
       databaseMode: config.databaseMode,
-      geminiEnabled: config.geminiEnabled,
-      geminiConfigured: config.geminiConfigured,
-      geminiStatus: config.geminiStatus,
-      geminiModel: config.geminiModel,
+      groqEnabled: config.groqEnabled,
+      groqConfigured: config.groqConfigured,
+      groqStatus: config.groqStatus,
+      groqModel: config.groqModel,
       requireEmailVerification: config.requireEmailVerification,
       allowWorkspaceReset: config.allowWorkspaceReset,
     });

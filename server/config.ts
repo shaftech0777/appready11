@@ -23,9 +23,9 @@ const envSchema = z.object({
   SUPABASE_URL: cleanEnvString(),
   SUPABASE_ANON_KEY: cleanEnvString(),
   SUPABASE_SERVICE_ROLE_KEY: cleanEnvString(),
-  GEMINI_API_KEY: cleanEnvString(),
-  GEMINI_MODEL: z.string().trim().min(1).default('gemini-helium'),
-  GEMINI_ENABLED: z
+  GROQ_API_KEY: cleanEnvString(),
+  GROQ_MODEL: z.string().trim().min(1).default('openai/gpt-oss-20b'),
+  GROQ_ENABLED: z
     .string()
     .optional()
     .transform((v) => v === undefined || v === '' || v.toLowerCase() === 'true' || v === '1'),
@@ -46,11 +46,11 @@ export interface AppConfig {
   supabaseUrl: string;
   supabaseAnonKey: string;
   supabaseServiceRoleKey: string;
-  geminiApiKey: string;
-  geminiModel: string;
-  geminiEnabled: boolean;
-  geminiConfigured: boolean;
-  geminiStatus: 'configured' | 'missing_key' | 'disabled';
+  groqApiKey: string;
+  groqModel: string;
+  groqEnabled: boolean;
+  groqConfigured: boolean;
+  groqStatus: 'configured' | 'missing_key' | 'disabled';
   githubToken: string;
   storageBucket: string;
   logLevel: 'debug' | 'info' | 'warn' | 'error';
@@ -59,7 +59,7 @@ export interface AppConfig {
   requireEmailVerification: boolean;
 }
 
-const PLACEHOLDER_KEY_RE = /^(MY_GEMINI_API_KEY|YOUR_.*|<.*>|CHANGEME|REPLACE_ME|NONE)$/i;
+const PLACEHOLDER_KEY_RE = /^(MY_GROQ_API_KEY|MY_GEMINI_API_KEY|gsk_your.*|YOUR_.*|<.*>|CHANGEME|REPLACE_ME|NONE)$/i;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const parsed = envSchema.safeParse(env);
@@ -71,13 +71,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   }
 
   const raw = parsed.data;
-  const geminiKeyValid =
-    Boolean(raw.GEMINI_API_KEY) &&
-    raw.GEMINI_API_KEY.length >= 10 &&
-    !PLACEHOLDER_KEY_RE.test(raw.GEMINI_API_KEY);
-  const geminiStatus: AppConfig['geminiStatus'] = !raw.GEMINI_ENABLED
+  const groqKeyValid =
+    Boolean(raw.GROQ_API_KEY) &&
+    raw.GROQ_API_KEY.length >= 10 &&
+    !PLACEHOLDER_KEY_RE.test(raw.GROQ_API_KEY);
+  const groqStatus: AppConfig['groqStatus'] = !raw.GROQ_ENABLED
     ? 'disabled'
-    : geminiKeyValid
+    : groqKeyValid
       ? 'configured'
       : 'missing_key';
 
@@ -123,11 +123,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     supabaseUrl: raw.SUPABASE_URL,
     supabaseAnonKey: raw.SUPABASE_ANON_KEY,
     supabaseServiceRoleKey: raw.SUPABASE_SERVICE_ROLE_KEY,
-    geminiApiKey: geminiKeyValid ? raw.GEMINI_API_KEY : '',
-    geminiModel: raw.GEMINI_MODEL,
-    geminiEnabled: raw.GEMINI_ENABLED,
-    geminiConfigured: geminiStatus === 'configured',
-    geminiStatus,
+    groqApiKey: groqKeyValid ? raw.GROQ_API_KEY : '',
+    groqModel: raw.GROQ_MODEL,
+    groqEnabled: raw.GROQ_ENABLED,
+    groqConfigured: groqStatus === 'configured',
+    groqStatus,
     githubToken: raw.GITHUB_TOKEN,
     storageBucket: raw.STORAGE_BUCKET,
     logLevel: raw.LOG_LEVEL,

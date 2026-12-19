@@ -9,7 +9,7 @@ import {
   githubSubmissionSchema,
 } from '../shared/validation.ts';
 import { runSourceAnalysis } from '../server/analyzers/cross-platform-analyzer.ts';
-import { generateAiExplanation } from '../server/gemini-explainer.ts';
+import { generateAiExplanation } from '../server/groq-explainer.ts';
 import { parseAndValidateGitHubUrl } from '../server/github-ingestion.ts';
 import { generateAssessmentPdfBuffer } from '../server/pdf-generator.ts';
 import { detectProjectPlatform } from '../server/platform-detector.ts';
@@ -197,7 +197,7 @@ describe('Android, iOS Analyzers & Deterministic Rule Engine', () => {
     expect(risk.level).toBe('INSUFFICIENT_EVIDENCE');
   });
 
-  it('falls back deterministically without GEMINI_API_KEY and generates valid PDF buffer', async () => {
+  it('falls back deterministically without GROQ_API_KEY and generates valid PDF buffer', async () => {
     const sample = getSampleProject('android-fieldpulse')!;
     const evidence = runSourceAnalysis('app-5', 'sub-5', 'android', sample.files);
     const findings = evaluateComplianceRules({
@@ -209,8 +209,8 @@ describe('Android, iOS Analyzers & Deterministic Rule Engine', () => {
     });
     const riskSummary = calculateRiskSummary(findings, true);
 
-    const savedKey = process.env.GEMINI_API_KEY;
-    delete process.env.GEMINI_API_KEY;
+    const savedKey = process.env.GROQ_API_KEY;
+    delete process.env.GROQ_API_KEY;
     const assessment = {
       id: 'asm-test',
       applicationId: 'app-5',
@@ -234,7 +234,7 @@ describe('Android, iOS Analyzers & Deterministic Rule Engine', () => {
     };
 
     const explanation = await generateAiExplanation(assessment, 'all');
-    if (savedKey) process.env.GEMINI_API_KEY = savedKey;
+    if (savedKey) process.env.GROQ_API_KEY = savedKey;
 
     expect(explanation.source).toBe('deterministic_fallback');
     expect(explanation.priorityActions.length).toBeGreaterThan(0);

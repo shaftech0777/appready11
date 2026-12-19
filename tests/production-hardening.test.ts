@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../server.ts';
 import { loadConfig, resetConfigCacheForTests } from '../server/config.ts';
 import { DependencyUnavailableError, EmailNotVerifiedError } from '../server/errors.ts';
-import { clearExplanationCacheForTests, generateAiExplanation } from '../server/gemini-explainer.ts';
+import { clearExplanationCacheForTests, generateAiExplanation } from '../server/groq-explainer.ts';
 import { generateEntityId } from '../server/ids.ts';
 import { authenticateRequest, isSupabaseUserEmailVerified } from '../server/middleware/auth.ts';
 import { resetRepositoriesForTests } from '../server/repositories/index.ts';
@@ -169,27 +169,27 @@ describe('Production Hardening — Configuration & CORS', () => {
     expect(cfg.requireEmailVerification).toBe(true);
   });
 
-  it('treats placeholder GEMINI_API_KEY values as missing_key', () => {
+  it('treats placeholder GROQ_API_KEY values as missing_key', () => {
     const cfg = loadConfig({
       NODE_ENV: 'test',
       DATABASE_MODE: 'demo',
-      GEMINI_ENABLED: 'true',
-      GEMINI_API_KEY: 'MY_GEMINI_API_KEY',
+      GROQ_ENABLED: 'true',
+      GROQ_API_KEY: 'MY_GROQ_API_KEY',
     });
-    expect(cfg.geminiConfigured).toBe(false);
-    expect(cfg.geminiStatus).toBe('missing_key');
-    expect(cfg.geminiApiKey).toBe('');
+    expect(cfg.groqConfigured).toBe(false);
+    expect(cfg.groqStatus).toBe('missing_key');
+    expect(cfg.groqApiKey).toBe('');
   });
 
-  it('reports disabled geminiStatus when GEMINI_ENABLED=false', () => {
+  it('reports disabled groqStatus when GROQ_ENABLED=false', () => {
     const cfg = loadConfig({
       NODE_ENV: 'test',
       DATABASE_MODE: 'demo',
-      GEMINI_ENABLED: 'false',
-      GEMINI_API_KEY: 'valid-looking-key-123456',
+      GROQ_ENABLED: 'false',
+      GROQ_API_KEY: 'gsk_valid_looking_key_1234567890',
     });
-    expect(cfg.geminiConfigured).toBe(false);
-    expect(cfg.geminiStatus).toBe('disabled');
+    expect(cfg.groqConfigured).toBe(false);
+    expect(cfg.groqStatus).toBe('disabled');
   });
 });
 
@@ -253,14 +253,14 @@ describe('Production Hardening — Email Verification Enforcement', () => {
   });
 });
 
-describe('Production Hardening — Gemini 404 Model Fallback', () => {
+describe('Production Hardening — Groq 404 Model Fallback', () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
     clearExplanationCacheForTests();
-    process.env.GEMINI_ENABLED = 'true';
-    process.env.GEMINI_API_KEY = 'test-fake-key-for-unit-test';
-    process.env.GEMINI_MODEL = 'non-existent-model';
+    process.env.GROQ_ENABLED = 'true';
+    process.env.GROQ_API_KEY = 'test-fake-key-for-unit-test';
+    process.env.GROQ_MODEL = 'non-existent-model';
     resetConfigCacheForTests();
   });
 
@@ -270,7 +270,7 @@ describe('Production Hardening — Gemini 404 Model Fallback', () => {
     clearExplanationCacheForTests();
   });
 
-  it('classifies 404/NOT_FOUND model errors safely without mutating deterministic findings', async () => {
+  it('classifies 404/model_not_found errors safely without mutating deterministic findings', async () => {
     const assessment = makeMinimalAssessment();
     const originalStatus = assessment.findings[0].status;
 
@@ -278,7 +278,7 @@ describe('Production Hardening — Gemini 404 Model Fallback', () => {
       bypassCache: true,
       maxRetries: 0,
       invoker: async () => {
-        const err = Object.assign(new Error('NOT_FOUND: model not found'), { status: 404 });
+        const err = Object.assign(new Error('model_not_found: model does not exist'), { status: 404 });
         throw err;
       },
     });
@@ -297,7 +297,7 @@ describe('Production Hardening — Express HTTP API Smoke Checks', () => {
     process.env.NODE_ENV = 'test';
     process.env.DATABASE_MODE = 'demo';
     process.env.CORS_ORIGINS = 'https://appready1.vercel.app';
-    process.env.GEMINI_API_KEY = '';
+    process.env.GROQ_API_KEY = '';
     resetConfigCacheForTests();
     resetRepositoriesForTests();
   });
@@ -308,18 +308,19 @@ describe('Production Hardening — Express HTTP API Smoke Checks', () => {
     resetRepositoriesForTests();
   });
 
-  it('exposes geminiStatus and requireEmailVerification on /api/v1/health', async () => {
+  it('exposes groqStatus and requireEmailVerification on /api/v1/health', async () => {
     await withServer(async (baseUrl) => {
       const res = await fetch(`${baseUrl}/api/v1/health`);
       expect(res.status).toBe(200);
       const data = await res.json();
       expect(data.success).toBe(true);
-      expect(data.geminiStatus).toBe('missing_key');
+      expect(data.groqStatus).toBe('missing_key');
+      expect(data.groqModel).toBe('openai/gpt-oss-20b');
       expect(data.requireEmailVerification).toBe(true);
     });
   });
 
-  it('serves /api/v1/dashboard and paginated /api/v1/applications with consistent storageMode', async () => {
+  it('serves /api/v1/dashboard with pendingAssessments and paginated /api/v1/applications', async () => {
     await withServer(async (baseUrl) => {
       const dashRes = await fetch(`${baseUrl}/api/v1/dashboard`);
       expect(dashRes.status).toBe(200);
@@ -327,6 +328,7 @@ describe('Production Hardening — Express HTTP API Smoke Checks', () => {
       expect(dash.success).toBe(true);
       expect(dash.storageMode).toBe('local_workspace');
       expect(typeof dash.totalApplications).toBe('number');
+      expect(typeof dash.pendingAssessments).toBe('number');
 
       const appsRes = await fetch(
         `${baseUrl}/api/v1/applications?page=1&limit=6&sort=updatedAt&order=desc`,
@@ -385,6 +387,46 @@ describe('Production Hardening — Express HTTP API Smoke Checks', () => {
         err.code === 'DEPENDENCY_UNAVAILABLE' &&
         /docs\/supabase-schema\.sql/.test(err.message),
     );
+    vi.restoreAllMocks();
+  });
+
+  it('checkReadiness reports both missing tables and column mismatches clearly', async () => {
+    vi.spyOn(supabaseClientModule, 'getSupabaseAdminClient').mockReturnValue({
+      from: (table: string) => ({
+        select: () => ({
+          limit: vi.fn().mockResolvedValue(
+            table === 'policies'
+              ? { data: null, error: { code: 'PGRST205', message: "Could not find the table 'public.policies' in the schema cache" } }
+              : table === 'assessments'
+                ? { data: null, error: { code: 'PGRST204', message: "Could not find the 'job_status' column of 'assessments' in the schema cache" } }
+                : { data: [], error: null },
+          ),
+        }),
+      }),
+    } as never);
+
+    const repos = createSupabaseRepositories();
+    const res = await repos.checkReadiness();
+    expect(res.ok).toBe(false);
+    expect(res.detail).toContain('public.policies');
+    expect(res.detail).toContain('column mismatch');
+    expect(res.detail).toContain('job_status');
+    expect(res.detail).toContain('docs/supabase-complete-setup.sql');
+    vi.restoreAllMocks();
+  });
+
+  it('checkReadiness returns ok when all required tables and columns resolve', async () => {
+    vi.spyOn(supabaseClientModule, 'getSupabaseAdminClient').mockReturnValue({
+      from: () => ({
+        select: () => ({
+          limit: vi.fn().mockResolvedValue({ data: [], error: null }),
+        }),
+      }),
+    } as never);
+
+    const repos = createSupabaseRepositories();
+    const res = await repos.checkReadiness();
+    expect(res.ok).toBe(true);
     vi.restoreAllMocks();
   });
 });

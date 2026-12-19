@@ -321,5 +321,19 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Backfill profiles safely for any auth.users created before schema initialization
+insert into public.profiles (id, email, display_name, role)
+select
+  u.id,
+  coalesce(u.email, ''),
+  coalesce(u.raw_user_meta_data->>'display_name', u.raw_user_meta_data->>'full_name', split_part(coalesce(u.email, 'developer'), '@', 1)),
+  'developer'
+from auth.users u
+on conflict (id) do nothing;
+
+grant usage on schema public to service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+
 -- Ask PostgREST to reload its schema cache immediately
 notify pgrst, 'reload schema';

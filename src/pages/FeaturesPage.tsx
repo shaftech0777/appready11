@@ -45,9 +45,9 @@ const CAPABILITIES = [
   },
   {
     icon: Sparkles,
-    title: 'Gemini Helium Plain-Language Explanations',
+    title: 'Groq AI Plain-Language Explanations',
     detail:
-      'Generates readable summaries, why-it-matters context, and practical remediation steps strictly from deterministic findings. Falls back cleanly to rule-engine explanations when unavailable.',
+      'Generates readable executive summaries, why-it-matters context, platform preparation notes, and practical remediation steps strictly from deterministic findings. Falls back cleanly to rule-engine summaries when unavailable.',
   },
   {
     icon: FileText,

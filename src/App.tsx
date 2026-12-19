@@ -9,7 +9,11 @@ import { ToastProvider } from './context/ToastContext.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
 import { FeaturesPage } from './pages/FeaturesPage.tsx';
 import { HowItWorksPage } from './pages/HowItWorksPage.tsx';
+import { PlatformsPage } from './pages/PlatformsPage.tsx';
 import { PoliciesPage } from './pages/PoliciesPage.tsx';
+import { FaqPage } from './pages/FaqPage.tsx';
+import { AboutPage } from './pages/AboutPage.tsx';
+import { ContactPage } from './pages/ContactPage.tsx';
 import { DocumentationPage } from './pages/DocumentationPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { LoginPage } from './pages/auth/LoginPage.tsx';
@@ -47,6 +51,9 @@ const AssessmentResultsPage = lazy(() =>
 const AssessmentReportPage = lazy(() =>
   import('./pages/AssessmentReportPage.tsx').then((m) => ({ default: m.AssessmentReportPage })),
 );
+const ReportsPage = lazy(() =>
+  import('./pages/ReportsPage.tsx').then((m) => ({ default: m.ReportsPage })),
+);
 const HistoryPage = lazy(() =>
   import('./pages/HistoryPage.tsx').then((m) => ({ default: m.HistoryPage })),
 );
@@ -80,7 +87,11 @@ export default function App() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/features" element={<FeaturesPage />} />
                 <Route path="/how-it-works" element={<HowItWorksPage />} />
+                <Route path="/platforms" element={<PlatformsPage />} />
                 <Route path="/policies" element={<PoliciesPage />} />
+                <Route path="/faq" element={<FaqPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/contact" element={<ContactPage />} />
                 <Route path="/documentation" element={<DocumentationPage />} />
 
                 {/* Supabase Authentication routes */}
@@ -102,6 +113,7 @@ export default function App() {
                   <Route path="/assessments/:id/progress" element={<AssessmentProgressPage />} />
                   <Route path="/assessments/:id/results" element={<AssessmentResultsPage />} />
                   <Route path="/assessments/:id/report" element={<AssessmentReportPage />} />
+                  <Route path="/reports" element={<ReportsPage />} />
                   <Route path="/history" element={<HistoryPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/settings" element={<SettingsPage />} />

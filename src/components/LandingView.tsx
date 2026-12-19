@@ -101,14 +101,15 @@ export function LandingView({
               </p>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="relative h-full min-h-[300px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-200 dark:bg-slate-900">
-                <img
-                  src="/src/assets/images/hero_compliance_blueprint_1797693370234.jpg"
-                  alt="Android and iOS smartphones laid across clean architectural blueprint sheets"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
+            <div className="lg:col-span-6 flex items-center">
+              <div className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1320] p-6 space-y-4">
+                <p className="font-mono text-xs text-blue-700 dark:text-blue-400">Inspection Scope</p>
+                <ul className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+                  <li>Google Play &amp; Apple App Store readiness rules</li>
+                  <li>AndroidManifest.xml, Gradle, Info.plist &amp; PrivacyInfo.xcprivacy</li>
+                  <li>Safe static analysis without executing uploaded source code</li>
+                  <li>Exportable PDF reports with file-level evidence references</li>
+                </ul>
               </div>
             </div>
           </div>
@@ -142,7 +143,7 @@ export function LandingView({
                 How an assessment moves from intake to report
               </h2>
               <p className="text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
-                Every status decision is computed by transparent TypeScript rules. Missing files produce Needs review instead of assumed passes, and optional Gemini explanations never override rule outcomes.
+                Every status decision is computed by transparent TypeScript rules. Missing files produce Needs review instead of assumed passes, and optional Groq AI explanations never override rule outcomes.
               </p>
             </div>
 
@@ -173,7 +174,7 @@ export function LandingView({
                   Traceable findings &amp; export
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Review findings pinned to file paths and line numbers, inspect missing information, optionally generate plain-language Gemini summaries, and download a PDF report.
+                  Review findings pinned to file paths and line numbers, inspect missing information, optionally generate plain-language Groq AI summaries, and download a PDF report.
                 </p>
               </div>
             </div>
@@ -182,19 +183,8 @@ export function LandingView({
 
         {/* Coverage Split */}
         <section id="coverage" className="border-t border-slate-200 dark:border-slate-800">
-          <div className="max-w-7xl mx-auto px-6 py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
-            <div className="lg:col-span-5">
-              <div className="h-full min-h-[260px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-200 dark:bg-slate-900">
-                <img
-                  src="/src/assets/images/editorial_code_review_1797693370526.jpg"
-                  alt="Overhead architectural still life representing precision code analysis"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 flex flex-col justify-center">
+          <div className="max-w-4xl mx-auto px-6 py-20">
+            <div className="flex flex-col justify-center">
               <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
                 Built for both native and cross-platform teams
               </h2>

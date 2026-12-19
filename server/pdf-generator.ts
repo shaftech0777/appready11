@@ -108,16 +108,28 @@ export function generateAssessmentPdfBuffer(assessment: AssessmentRecord): Buffe
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
     doc.setTextColor(29, 78, 216);
+    const isAi =
+      assessment.aiExplanation.source === 'groq' ||
+      assessment.aiExplanation.source === 'gemini';
+    const providerLabel = assessment.aiExplanation.source === 'groq' ? 'Groq' : 'AI';
     doc.text(
-      assessment.aiExplanation.source === 'gemini'
-        ? `AI-Assisted Summary (${assessment.aiExplanation.modelUsed || 'gemini-helium'} — Prompt v${assessment.aiExplanation.promptVersion || '2026.1.0'})`
-        : 'Executive Summary (Deterministic Fallback)',
+      isAi
+        ? `${providerLabel}-Assisted Summary (${assessment.aiExplanation.modelUsed || 'server model'} — Prompt v${assessment.aiExplanation.promptVersion || '2026.2.0'})`
+        : 'Executive Summary (Deterministic Rule-Engine Report)',
       margin,
       y,
     );
     y += 14;
     doc.setFont('helvetica', 'normal');
     writeWrapped(assessment.aiExplanation.executiveSummary, 9.5, [30, 41, 59], contentWidth, 13);
+    if (assessment.aiExplanation.platformAdvice) {
+      y += 4;
+      writeWrapped(`Platform preparation: ${assessment.aiExplanation.platformAdvice}`, 9, [51, 65, 85], contentWidth, 12.5);
+    }
+    if (assessment.aiExplanation.conclusion) {
+      y += 4;
+      writeWrapped(`Conclusion: ${assessment.aiExplanation.conclusion}`, 9, [15, 23, 42], contentWidth, 12.5);
+    }
     y += 8;
   }
 

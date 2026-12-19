@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
   ChevronDown,
+  FileText,
   FolderKanban,
   History,
   LayoutDashboard,
@@ -22,6 +23,7 @@ import { useToast } from '../context/ToastContext.tsx';
 const SIDEBAR_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/applications', label: 'Applications', icon: FolderKanban },
+  { to: '/reports', label: 'Reports', icon: FileText },
   { to: '/history', label: 'History', icon: History },
   { to: '/policies', label: 'Policies', icon: ShieldCheck },
   { to: '/documentation', label: 'Documentation', icon: BookOpen },
@@ -211,7 +213,7 @@ export function WorkspaceLayout({
           </div>
         </header>
 
-        <main className="flex-1 px-4 sm:px-8 py-7 max-w-6xl w-full mx-auto">{children}</main>
+        <main className="flex-1 px-4 sm:px-8 py-5 sm:py-7 max-w-6xl w-full mx-auto">{children}</main>
       </div>
     </div>
   );

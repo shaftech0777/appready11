@@ -80,15 +80,17 @@ export const demoProfileSchema = z.object({
 });
 
 export const aiExplanationOutputSchema = z.object({
-  executiveSummary: z.string().min(10).max(1200),
-  uncertaintyNote: z.string().min(5).max(800),
-  priorityActions: z.array(z.string().min(3).max(300)).max(6),
+  executiveSummary: z.string().min(10).max(1600),
+  uncertaintyNote: z.string().min(5).max(900),
+  priorityActions: z.array(z.string().min(3).max(320)).max(6),
+  platformAdvice: z.string().min(5).max(800).optional(),
+  conclusion: z.string().min(5).max(600).optional(),
   findingExplanations: z.array(
     z.object({
       findingId: z.string().min(1),
-      plainLanguageSummary: z.string().min(5).max(600),
-      whyItMatters: z.string().min(5).max(500),
-      practicalNextSteps: z.array(z.string().min(3).max(260)).max(4),
+      plainLanguageSummary: z.string().min(5).max(650),
+      whyItMatters: z.string().min(5).max(550),
+      practicalNextSteps: z.array(z.string().min(3).max(280)).max(4),
     }),
   ),
 });

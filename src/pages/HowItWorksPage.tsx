@@ -52,7 +52,7 @@ const STEPS = [
     icon: CheckCircle2,
     title: 'Review findings & optional AI explanations',
     description:
-      'Filter findings by platform, severity, status, or finding kind. Request Gemini Helium plain-language guidance separately without altering rule verdicts.',
+      'Filter findings by platform, severity, status, or finding kind. Request Groq AI plain-language guidance separately without altering rule verdicts.',
   },
   {
     num: '07',
@@ -76,19 +76,19 @@ export function HowItWorksPage() {
           </p>
         </div>
 
-        <ol className="relative space-y-6 before:absolute before:left-[27px] before:top-4 before:bottom-4 before:w-px before:bg-gradient-to-b before:from-[#00F0FF]/50 before:via-[#00E676]/40 before:to-transparent">
+        <ol className="relative space-y-5 sm:space-y-6 before:absolute before:left-[19px] sm:before:left-[27px] before:top-4 before:bottom-4 before:w-px before:bg-gradient-to-b before:from-[#00F0FF]/50 before:via-[#00E676]/40 before:to-transparent">
           {STEPS.map((step) => {
             const Icon = step.icon;
             return (
-              <li key={step.num} className="relative pl-18">
-                <div className="absolute left-0 top-1 w-14 h-14 rounded-2xl surface-card-glow flex items-center justify-center text-[#00E5FF]">
-                  <Icon className="w-6 h-6" />
+              <li key={step.num} className="relative pl-14 sm:pl-20">
+                <div className="absolute left-0 top-1 w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl surface-card-glow flex items-center justify-center text-[#00E5FF]">
+                  <Icon className="w-4 h-4 sm:w-6 sm:h-6" />
                 </div>
-                <div className="surface-card rounded-2xl p-6">
+                <div className="surface-card rounded-2xl p-5 sm:p-6">
                   <div className="flex items-center gap-2.5 text-xs font-mono text-[#00E676] tabular-nums">
                     <span>Step {step.num}</span>
                   </div>
-                  <h2 className="font-display text-xl font-semibold text-white mt-1.5">{step.title}</h2>
+                  <h2 className="font-display text-lg sm:text-xl font-semibold text-white mt-1.5">{step.title}</h2>
                   <p className="mt-2 text-sm text-slate-300 leading-relaxed">{step.description}</p>
                 </div>
               </li>

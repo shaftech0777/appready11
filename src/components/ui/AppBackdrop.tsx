@@ -19,16 +19,16 @@ export function AppBackdrop({ intensity = 'full' }: { intensity?: 'full' | 'subt
         }}
       />
 
-      {/* Corner dot matrices echoing the reference screens */}
-      <div className="dot-matrix absolute -top-6 right-0 w-72 h-72 opacity-50 [mask-image:radial-gradient(ellipse_at_top_right,black_20%,transparent_72%)]" />
-      <div className="dot-matrix absolute bottom-0 -left-6 w-72 h-72 opacity-40 [mask-image:radial-gradient(ellipse_at_bottom_left,black_18%,transparent_70%)]" />
+      {/* Corner dot matrices shown on tablet/desktop only for a clean mobile canvas */}
+      <div className="hidden sm:block dot-matrix absolute -top-6 right-0 w-72 h-72 opacity-40 [mask-image:radial-gradient(ellipse_at_top_right,black_20%,transparent_72%)]" />
+      <div className="hidden sm:block dot-matrix absolute bottom-0 -left-6 w-72 h-72 opacity-30 [mask-image:radial-gradient(ellipse_at_bottom_left,black_18%,transparent_70%)]" />
 
-      {/* Subtle translucent flowing cyan/emerald wave lines */}
+      {/* Subtle translucent flowing cyan/emerald wave lines (desktop/tablet only) */}
       <svg
         viewBox="0 0 1440 900"
         fill="none"
         preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 w-full h-full opacity-35"
+        className="hidden sm:block absolute inset-0 w-full h-full opacity-25"
       >
         <defs>
           <linearGradient id="wave-top" x1="0" y1="220" x2="1080" y2="60" gradientUnits="userSpaceOnUse">

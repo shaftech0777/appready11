@@ -195,81 +195,143 @@ export function HistoryPage() {
             }
           />
         ) : (
-          <div className="surface-card rounded-2xl overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-500/15 text-xs text-slate-400">
-                <tr>
-                  <th className="py-3.5 px-4 font-medium">Compare</th>
-                  <th className="py-3.5 px-4 font-medium">Application</th>
-                  <th className="py-3.5 px-4 font-medium">Platform</th>
-                  <th className="py-3.5 px-4 font-medium">Risk</th>
-                  <th className="py-3.5 px-4 font-medium">Counts</th>
-                  <th className="py-3.5 px-4 font-medium">Date</th>
-                  <th className="py-3.5 px-5 font-medium text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-500/10">
-                {items.map((item) => {
-                  const selected = compareIds.includes(item.id);
-                  const dest =
-                    item.jobStatus === 'COMPLETED'
-                      ? `/assessments/${encodeURIComponent(item.id)}/results`
-                      : `/assessments/${encodeURIComponent(item.id)}/progress`;
-                  return (
-                    <tr key={item.id} className="hover:bg-slate-800/25 transition-colors">
-                      <td className="py-3.5 px-4">
-                        <button
-                          type="button"
-                          onClick={() => toggleCompare(item.id)}
-                          aria-pressed={selected}
-                          className={`text-xs font-medium px-2.5 py-1 rounded-lg border cursor-pointer transition-colors ${
-                            selected
-                              ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-[#00F0FF]'
-                              : 'border-slate-500/25 text-slate-400 hover:text-white'
-                          }`}
-                        >
-                          {selected ? 'Selected' : 'Select'}
-                        </button>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="font-medium text-white">{item.applicationName}</div>
-                        <div className="text-xs text-slate-400 truncate max-w-[200px]">{item.submissionLabel}</div>
-                      </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-300 whitespace-nowrap">
-                        {formatPlatform(item.targetPlatform)}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <RiskLevelLabel level={item.riskSummary?.level} />
-                      </td>
-                      <td className="py-3.5 px-4 text-xs tabular-nums whitespace-nowrap">
+          <div className="surface-card rounded-2xl overflow-hidden">
+            {/* Mobile card layout */}
+            <div className="md:hidden divide-y divide-slate-500/15">
+              {items.map((item) => {
+                const selected = compareIds.includes(item.id);
+                const dest =
+                  item.jobStatus === 'COMPLETED'
+                    ? `/assessments/${encodeURIComponent(item.id)}/results`
+                    : `/assessments/${encodeURIComponent(item.id)}/progress`;
+                return (
+                  <article key={item.id} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-medium text-white text-sm truncate">{item.applicationName}</div>
+                        <div className="text-xs text-slate-400 truncate">{item.submissionLabel}</div>
+                      </div>
+                      <RiskLevelLabel level={item.riskSummary?.level} />
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-400 tabular-nums">
+                      <span>{formatPlatform(item.targetPlatform)}</span>
+                      <span>
                         {item.riskSummary ? (
-                          <span className="text-slate-300">
+                          <>
                             <span className="text-[#00E676]">{item.riskSummary.counts.PASS}P</span>
                             {' · '}
                             <span className="text-rose-400">{item.riskSummary.counts.FAIL}F</span>
                             {' · '}
                             <span className="text-amber-300">{item.riskSummary.counts.NEEDS_REVIEW}R</span>
-                          </span>
+                          </>
                         ) : (
-                          <span className="text-slate-500">{item.jobStatus}</span>
+                          item.jobStatus
                         )}
-                      </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-400 whitespace-nowrap tabular-nums">
-                        {new Date(item.createdAt).toLocaleDateString()}
-                      </td>
-                      <td className="py-3.5 px-5 text-right whitespace-nowrap">
-                        <Link
-                          to={dest}
-                          className="text-xs font-semibold text-[#00E5FF] hover:text-[#00E676]"
-                        >
-                          {item.jobStatus === 'COMPLETED' ? 'Results' : 'Progress'}
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      </span>
+                      <span>{new Date(item.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    <div className="flex items-center justify-between pt-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleCompare(item.id)}
+                        aria-pressed={selected}
+                        className={`text-xs font-medium px-2.5 py-1 rounded-lg border cursor-pointer transition-colors ${
+                          selected
+                            ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-[#00F0FF]'
+                            : 'border-slate-500/25 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {selected ? 'Selected' : 'Compare'}
+                      </button>
+                      <Link
+                        to={dest}
+                        className="text-xs font-semibold text-[#00E5FF] hover:text-[#00E676]"
+                      >
+                        {item.jobStatus === 'COMPLETED' ? 'View Results' : 'View Progress'}
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Desktop table layout */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-500/15 text-xs text-slate-400">
+                  <tr>
+                    <th className="py-3.5 px-4 font-medium">Compare</th>
+                    <th className="py-3.5 px-4 font-medium">Application</th>
+                    <th className="py-3.5 px-4 font-medium">Platform</th>
+                    <th className="py-3.5 px-4 font-medium">Risk</th>
+                    <th className="py-3.5 px-4 font-medium">Counts</th>
+                    <th className="py-3.5 px-4 font-medium">Date</th>
+                    <th className="py-3.5 px-5 font-medium text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-500/10">
+                  {items.map((item) => {
+                    const selected = compareIds.includes(item.id);
+                    const dest =
+                      item.jobStatus === 'COMPLETED'
+                        ? `/assessments/${encodeURIComponent(item.id)}/results`
+                        : `/assessments/${encodeURIComponent(item.id)}/progress`;
+                    return (
+                      <tr key={item.id} className="hover:bg-slate-800/25 transition-colors">
+                        <td className="py-3.5 px-4">
+                          <button
+                            type="button"
+                            onClick={() => toggleCompare(item.id)}
+                            aria-pressed={selected}
+                            className={`text-xs font-medium px-2.5 py-1 rounded-lg border cursor-pointer transition-colors ${
+                              selected
+                                ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-[#00F0FF]'
+                                : 'border-slate-500/25 text-slate-400 hover:text-white'
+                            }`}
+                          >
+                            {selected ? 'Selected' : 'Select'}
+                          </button>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <div className="font-medium text-white">{item.applicationName}</div>
+                          <div className="text-xs text-slate-400 truncate max-w-[200px]">{item.submissionLabel}</div>
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-slate-300 whitespace-nowrap">
+                          {formatPlatform(item.targetPlatform)}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <RiskLevelLabel level={item.riskSummary?.level} />
+                        </td>
+                        <td className="py-3.5 px-4 text-xs tabular-nums whitespace-nowrap">
+                          {item.riskSummary ? (
+                            <span className="text-slate-300">
+                              <span className="text-[#00E676]">{item.riskSummary.counts.PASS}P</span>
+                              {' · '}
+                              <span className="text-rose-400">{item.riskSummary.counts.FAIL}F</span>
+                              {' · '}
+                              <span className="text-amber-300">{item.riskSummary.counts.NEEDS_REVIEW}R</span>
+                            </span>
+                          ) : (
+                            <span className="text-slate-500">{item.jobStatus}</span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-slate-400 whitespace-nowrap tabular-nums">
+                          {new Date(item.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                          <Link
+                            to={dest}
+                            className="text-xs font-semibold text-[#00E5FF] hover:text-[#00E676]"
+                          >
+                            {item.jobStatus === 'COMPLETED' ? 'Results' : 'Progress'}
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

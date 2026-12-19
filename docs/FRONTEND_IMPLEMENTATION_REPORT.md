@@ -18,10 +18,14 @@ The **AppReady AI** frontend has been built as a complete, responsive React + Ty
 ## 2. Route Architecture
 
 ### Public Website (`PublicLayout`)
-- `/` — Landing page (hero matching onboarding splash visual language, workflow overview, store compliance highlights, honest disclaimer)
-- `/features` — Platform capabilities and deterministic + AI separation overview
+- `/` — Landing page (clean hero split, asymmetric capabilities, 4-step workflow, security split, FAQ preview, closing CTA)
+- `/features` — Platform capabilities and deterministic + Groq AI separation overview
 - `/how-it-works` — Step-by-step assessment pipeline walkthrough
+- `/platforms` — Google Play, Apple App Store, Android/iOS, Flutter, and React Native coverage
 - `/policies` — Live Policy & Rule Explorer (switches to `WorkspaceLayout` when authenticated or in demo mode)
+- `/faq` — Grouped FAQs covering store policies, static security, and Groq AI
+- `/about` — Methodology, deterministic rule engine vs Groq AI, and limitations
+- `/contact` — Validated contact form with honest GitHub issue escalation
 - `/documentation` — Architecture, API/OpenAPI, and Supabase SQL documentation viewer (switches to `WorkspaceLayout` when authenticated or in demo mode)
 - `*` — Branded 404 page
 
@@ -41,8 +45,9 @@ The **AppReady AI** frontend has been built as a complete, responsive React + Ty
 - `/applications/:id/questionnaire` — Dynamic conditional compliance questionnaire (`shared/questionnaire.ts`), previous-answer preload, validation, and review step
 - `/applications/:id/source` — Drag-and-drop ZIP upload (15 MB limit), public GitHub ingestion, optional demo sample fixture loader, platform override, and assessment launch
 - `/assessments/:id/progress` — Real-time polling of `GET /api/v1/assessments/:id/status` until `COMPLETED` or `FAILED`
-- `/assessments/:id/results` — Risk summary, coverage, server-filtered/paginated findings (`GET /api/v1/assessments/:id/findings`), separate Gemini AI advisory panel (`POST /api/v1/assessments/:id/explain`), and authenticated PDF download
+- `/assessments/:id/results` — Risk summary, coverage, server-filtered/paginated findings (`GET /api/v1/assessments/:id/findings`), separate Groq AI advisory panel (`POST /api/v1/assessments/:id/explain`), and authenticated PDF download
 - `/assessments/:id/report` — Executive report preview, print button, PDF export history, and authenticated PDF download
+- `/reports` — Dedicated workspace reports view listing completed assessments with preview and PDF download
 - `/history` — Searchable, paginated assessment history with application filter and side-by-side comparison of 2 selected assessments
 - `/profile` — Profile read/update (`GET`/`PATCH /api/v1/profile`), Supabase password update, and sign out
 - `/settings` — Environment summary (`GET /api/v1/health`), shortcuts, and guarded demo-only reset (`POST /api/v1/workspace/reset`)
@@ -57,7 +62,7 @@ Updated `.env.example` with browser-safe placeholders (never put secrets or `SUP
 - `VITE_SUPABASE_URL=""` — Public Supabase project URL for browser Auth.
 - `VITE_SUPABASE_ANON_KEY=""` — Public Supabase anon key for browser Auth.
 
-All backend variables (`DATABASE_MODE`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GITHUB_TOKEN`, `CORS_ORIGINS`) remain server-side only.
+All backend variables (`DATABASE_MODE`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_ENABLED`, `GITHUB_TOKEN`, `CORS_ORIGINS`) remain server-side only.
 
 ---
 
@@ -78,9 +83,9 @@ All backend variables (`DATABASE_MODE`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SU
 ## 5. Security & Boundaries
 
 - **Backend preserved:** No backend business logic, repositories, assessment engine rules, security guards, or migrations were rewritten during the frontend build.
-- **No frontend secrets:** `SUPABASE_SERVICE_ROLE_KEY` and `GEMINI_API_KEY` are never imported or referenced in `src/`.
+- **No frontend secrets:** `SUPABASE_SERVICE_ROLE_KEY` and `GROQ_API_KEY` are never imported or referenced in `src/`.
 - **Authenticated PDF downloads:** `api.downloadReportPdf` fetches `/api/v1/reports/:id/pdf` with the Bearer header as a `Blob` rather than opening an unauthenticated URL.
-- **Honest AI separation:** Gemini AI explanations appear in a separate advisory card and never alter deterministic compliance verdicts.
+- **Honest AI separation:** Groq AI explanations appear in a separate advisory card and never alter deterministic compliance verdicts.
 
 ---
 

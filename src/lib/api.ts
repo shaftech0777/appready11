@@ -103,10 +103,10 @@ export interface HealthResponse {
   ruleEngineVersion: string;
   policySnapshotVersion?: string;
   questionnaireVersion: string;
-  geminiConfigured: boolean;
-  geminiEnabled?: boolean;
-  geminiStatus?: 'configured' | 'missing_key' | 'disabled';
-  geminiModel?: string;
+  groqConfigured: boolean;
+  groqEnabled?: boolean;
+  groqStatus?: 'configured' | 'missing_key' | 'disabled';
+  groqModel?: string;
   requireEmailVerification?: boolean;
   githubTokenConfigured: boolean;
 }

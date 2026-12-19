@@ -451,7 +451,7 @@ export function SourceSubmissionPage() {
                     className="accent-[#00E676] w-3.5 h-3.5"
                   />
                   <Sparkles className="w-3.5 h-3.5 text-[#00E5FF]" />
-                  Request Gemini AI plain-language explanations (never overrides rule verdicts)
+                  Request Groq AI plain-language explanations (never overrides rule verdicts)
                 </label>
               </div>
               <PrimaryButton type="button" loading={starting} onClick={() => void handleStartAssessment()}>
