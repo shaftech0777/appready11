@@ -26,7 +26,7 @@ let consecutiveClaimErrors = 0;
 let workerBackoffUntilMs = 0;
 
 function isFatalWorkerConfigError(message: string): boolean {
-  return /invalid api key|rejected the api key|pgrst301|pgrst202|could not find the function|missing environment variable/i.test(
+  return /invalid api key|rejected the api key|pgrst301|pgrst202|pgrst205|could not find the (function|table)|schema is not initialized|does not exist|missing environment variable/i.test(
     message,
   );
 }

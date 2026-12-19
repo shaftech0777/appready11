@@ -10,6 +10,7 @@ import type {
   TargetPlatform,
   UserProfile,
 } from '../../shared/types.ts';
+import { logger } from '../logger.ts';
 import { getSupabaseAdminClient } from './supabase-client.ts';
 import type {
   PaginatedResult,
@@ -18,6 +19,27 @@ import type {
   RepositoryBundle,
   StoredRepositorySubmission,
 } from './interfaces.ts';
+
+let rpcClaimMissingWarned = false;
+
+function isMissingRpcError(err: { code?: string; message: string }): boolean {
+  return (
+    err.code === 'PGRST202' ||
+    /could not find the function .*claim_next_assessment_job/i.test(err.message)
+  );
+}
+
+function isMissingSchemaError(err: { code?: string; message: string }): boolean {
+  return (
+    err.code === 'PGRST205' ||
+    err.code === '42P01' ||
+    /could not find the table|relation .* does not exist|schema cache/i.test(err.message)
+  );
+}
+
+function isAuthError(err: { code?: string; message: string }): boolean {
+  return /invalid api key|jwt|unauthorized|401|403/i.test(err.message);
+}
 
 function mapAppRow(row: Record<string, unknown>): ApplicationRecord {
   return {
@@ -562,23 +584,91 @@ export function createSupabaseRepositories(): RepositoryBundle {
       },
       async claimNext(workerId: string, leaseSeconds: number): Promise<AssessmentJobRecord | null> {
         const db = getSupabaseAdminClient();
-        // Atomic RPC function defined in migration 001_backend_stabilization.sql
+        // Preferred atomic RPC defined in migration 001_backend_stabilization.sql
         const { data, error } = await db.rpc('claim_next_assessment_job', {
           p_worker_id: workerId,
           p_lease_seconds: leaseSeconds,
         });
-        if (error) {
-          const isAuthError = /invalid api key|jwt|unauthorized|401|403/i.test(error.message);
-          if (isAuthError) {
-            throw new Error(
-              `Database error claiming job: ${error.message}. Verify SUPABASE_SERVICE_ROLE_KEY matches SUPABASE_URL, or set DATABASE_MODE=demo.`,
-            );
-          }
-          throw new Error(`Database error claiming job: ${error.message}`);
+        if (!error) {
+          if (!data || (Array.isArray(data) && data.length === 0)) return null;
+          const row = Array.isArray(data) ? data[0] : data;
+          return mapJobRow(row as Record<string, unknown>);
         }
-        if (!data || (Array.isArray(data) && data.length === 0)) return null;
-        const row = Array.isArray(data) ? data[0] : data;
-        return mapJobRow(row as Record<string, unknown>);
+
+        if (isAuthError(error)) {
+          throw new Error(
+            `Database error claiming job: ${error.message}. Verify SUPABASE_SERVICE_ROLE_KEY matches SUPABASE_URL, or set DATABASE_MODE=demo.`,
+          );
+        }
+
+        // If migration RPC isn't installed yet (or PostgREST schema cache hasn't reloaded),
+        // fall back to optimistic-lock claiming directly on public.assessment_jobs.
+        if (isMissingRpcError(error)) {
+          if (!rpcClaimMissingWarned) {
+            rpcClaimMissingWarned = true;
+            logger.warn('job.claim_rpc_missing_using_fallback', {
+              hint: 'Run docs/migrations/001_backend_stabilization.sql (and NOTIFY pgrst, \'reload schema\') in Supabase SQL Editor to enable atomic FOR UPDATE SKIP LOCKED claiming.',
+            });
+          }
+          const nowIso = new Date().toISOString();
+          const leaseUntilIso = new Date(Date.now() + Math.max(10, leaseSeconds) * 1000).toISOString();
+          const { data: candidates, error: selErr } = await db
+            .from('assessment_jobs')
+            .select('*')
+            .not('status', 'in', '("COMPLETED","FAILED")')
+            .lte('next_run_at', nowIso)
+            .or(`locked_until.is.null,locked_until.lte.${nowIso}`)
+            .order('next_run_at', { ascending: true })
+            .order('created_at', { ascending: true })
+            .limit(5);
+
+          if (selErr) {
+            if (isMissingSchemaError(selErr)) {
+              throw new Error(
+                'Supabase schema is not initialized (missing table public.assessment_jobs). Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor, or set DATABASE_MODE=demo.',
+              );
+            }
+            if (isAuthError(selErr)) {
+              throw new Error(
+                `Database error claiming job: ${selErr.message}. Verify SUPABASE_SERVICE_ROLE_KEY matches SUPABASE_URL, or set DATABASE_MODE=demo.`,
+              );
+            }
+            throw new Error(`Database error claiming job: ${selErr.message}`);
+          }
+
+          for (const candidate of candidates ?? []) {
+            const c = candidate as Record<string, unknown>;
+            const attempts = Number(c.attempts || 0);
+            const maxAttempts = Number(c.max_attempts || 3);
+            if (attempts >= maxAttempts) continue;
+
+            const { data: claimed, error: updErr } = await db
+              .from('assessment_jobs')
+              .update({
+                locked_by: workerId,
+                locked_until: leaseUntilIso,
+                attempts: attempts + 1,
+                updated_at: nowIso,
+              })
+              .eq('id', String(c.id))
+              .eq('attempts', attempts)
+              .select('*')
+              .maybeSingle();
+
+            if (!updErr && claimed) {
+              return mapJobRow(claimed as Record<string, unknown>);
+            }
+          }
+          return null;
+        }
+
+        if (isMissingSchemaError(error)) {
+          throw new Error(
+            `Supabase schema is not initialized: ${error.message}. Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor, or set DATABASE_MODE=demo.`,
+          );
+        }
+
+        throw new Error(`Database error claiming job: ${error.message}`);
       },
       async updateStatus(jobId, status, patch): Promise<AssessmentJobRecord | null> {
         const db = getSupabaseAdminClient();
@@ -614,12 +704,23 @@ export function createSupabaseRepositories(): RepositoryBundle {
         const db = getSupabaseAdminClient();
         const { error } = await db.from('policies').select('id').limit(1);
         if (error) {
-          const isAuthError = /invalid api key|jwt|unauthorized|401|403/i.test(error.message);
+          if (isAuthError(error)) {
+            return {
+              ok: false,
+              detail:
+                'Supabase rejected the API key. Verify SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or set DATABASE_MODE=demo.',
+            };
+          }
+          if (isMissingSchemaError(error)) {
+            return {
+              ok: false,
+              detail:
+                'Supabase schema is not initialized (missing table public.policies). Run docs/supabase-schema.sql and docs/migrations/001_backend_stabilization.sql in the Supabase SQL Editor, or set DATABASE_MODE=demo.',
+            };
+          }
           return {
             ok: false,
-            detail: isAuthError
-              ? 'Supabase rejected the API key. Verify SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or set DATABASE_MODE=demo.'
-              : 'Supabase query check failed.',
+            detail: `Supabase query check failed: ${error.message}`,
           };
         }
         return { ok: true, detail: 'Supabase PostgreSQL connection healthy.' };
