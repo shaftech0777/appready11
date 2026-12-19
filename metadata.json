@@ -1,0 +1,6 @@
+{
+  "name": "AppReady AI",
+  "description": "Mobile app compliance and submission readiness assessment platform for Google Play and Apple App Store.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

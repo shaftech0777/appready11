@@ -1,0 +1,204 @@
+openapi: 3.1.0
+info:
+  title: AppReady AI REST API
+  version: 1.0.0
+  description: >
+    Pre-submission mobile application compliance and readiness assessment API
+    for Google Play and Apple App Store. Provides deterministic rule evaluations,
+    safe ZIP/GitHub source ingestion, optional Gemini explanations, and PDF reports.
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development server
+paths:
+  /health:
+    get:
+      summary: Service health and capability status
+      responses:
+        "200":
+          description: Service operational
+  /dashboard:
+    get:
+      summary: Dashboard aggregate metrics and recent assessments
+      responses:
+        "200":
+          description: Dashboard summary payload
+  /applications:
+    get:
+      summary: List workspace applications
+      responses:
+        "200":
+          description: Array of applications
+    post:
+      summary: Create a mobile application profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, description, category, targetPlatform]
+              properties:
+                name: { type: string }
+                bundleId: { type: string }
+                description: { type: string }
+                category: { type: string }
+                targetPlatform: { type: string, enum: [android, ios, both] }
+      responses:
+        "201":
+          description: Application created
+        "400":
+          description: Validation error
+  /applications/{id}:
+    get:
+      summary: Retrieve application details, questionnaire, repositories, and assessments
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Application details
+        "404":
+          description: Not found
+    patch:
+      summary: Update application metadata
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated application
+    delete:
+      summary: Delete application and related records
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deleted
+  /questionnaires:
+    get:
+      summary: Retrieve dynamic conditional compliance questionnaire
+      parameters:
+        - in: query
+          name: platform
+          schema: { type: string, enum: [android, ios, both] }
+      responses:
+        "200":
+          description: Question list and version
+  /questionnaires/submit:
+    post:
+      summary: Validate and persist questionnaire answers
+      responses:
+        "201":
+          description: Answers saved
+        "400":
+          description: Missing required answers
+  /repositories/upload:
+    post:
+      summary: Upload and safely inspect a .zip source archive (max 15 MB)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                applicationId: { type: string }
+                archive: { type: string, format: binary }
+      responses:
+        "201":
+          description: Archive validated and indexed
+        "400":
+          description: Rejected unsafe or corrupted archive
+  /repositories/github:
+    post:
+      summary: Retrieve and inspect a public GitHub repository
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [applicationId, githubUrl]
+              properties:
+                applicationId: { type: string }
+                githubUrl: { type: string }
+                branch: { type: string }
+      responses:
+        "201":
+          description: Repository retrieved and detected
+        "400":
+          description: Invalid URL, private repository, or rate limit error
+  /assessments:
+    post:
+      summary: Start an asynchronous compliance assessment job
+      responses:
+        "202":
+          description: Assessment job queued
+    get:
+      summary: List assessment history
+      responses:
+        "200":
+          description: List of assessments
+  /assessments/{id}/status:
+    get:
+      summary: Poll assessment background job status and step logs
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Job status payload
+  /assessments/{id}/results:
+    get:
+      summary: Retrieve complete assessment findings, evidence, and risk summary
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Full assessment record
+  /assessments/{id}/explain:
+    post:
+      summary: Generate optional Gemini plain-language explanations (falls back deterministically)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Explanation report
+  /reports/{id}/pdf:
+    get:
+      summary: Download generated PDF readiness report
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: PDF binary stream
+  /policies:
+    get:
+      summary: List official Google Play, Apple, and internal policy references
+      responses:
+        "200":
+          description: Policy reference registry
+  /rules:
+    get:
+      summary: List deterministic rule engine inventory
+      responses:
+        "200":
+          description: Rule definitions metadata
