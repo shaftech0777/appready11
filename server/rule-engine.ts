@@ -904,14 +904,29 @@ export function evaluateComplianceRules(ctx: RuleContext): AssessmentFinding[] {
   );
 
   return applicableRules.map((rule) => {
-    const result = rule.evaluate(ctx);
+    // Strictly prevent Android evidence from contaminating iOS rules and vice versa
+    const scopedEvidence =
+      rule.platform === 'cross_platform'
+        ? ctx.evidence
+        : ctx.evidence.filter((e) => e.platform === rule.platform);
+
+    const result = rule.evaluate({ ...ctx, evidence: scopedEvidence });
     const policy = POLICY_BY_ID[rule.policyReferenceId] ?? POLICY_BY_ID['appready-internal-disclaimer'];
+    const findingKind =
+      rule.findingKind ??
+      (rule.category === 'Security' || rule.category === 'Build & Compatibility'
+        ? 'technical_security'
+        : result.status === 'NOT_APPLICABLE'
+          ? 'informational'
+          : 'store_policy');
+
     return {
       id: `fnd-${rule.id.toLowerCase()}-${crypto.randomBytes(2).toString('hex')}`,
       ruleId: rule.id,
       ruleVersion: rule.version,
       applicationId: ctx.applicationId,
       platform: rule.platform,
+      findingKind,
       category: rule.category,
       title: rule.name,
       description: rule.description,

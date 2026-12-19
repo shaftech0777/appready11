@@ -11,13 +11,19 @@ export function generateAssessmentPdfBuffer(assessment: AssessmentRecord): Buffe
   let y = 48;
 
   const ensureSpace = (needed = 60) => {
-    if (y + needed > pageHeight - 48) {
+    if (y + needed > pageHeight - 58) {
       doc.addPage();
       y = 48;
     }
   };
 
-  const writeWrapped = (text: string, fontSize: number, color: [number, number, number], maxWidth = contentWidth, lineGap = 14) => {
+  const writeWrapped = (
+    text: string,
+    fontSize: number,
+    color: [number, number, number],
+    maxWidth = contentWidth,
+    lineGap = 14,
+  ) => {
     doc.setFontSize(fontSize);
     doc.setTextColor(...color);
     const lines = doc.splitTextToSize(text, maxWidth) as string[];
@@ -30,26 +36,26 @@ export function generateAssessmentPdfBuffer(assessment: AssessmentRecord): Buffe
 
   // Header band
   doc.setFillColor(15, 23, 42);
-  doc.rect(0, 0, pageWidth, 86, 'F');
+  doc.rect(0, 0, pageWidth, 88, 'F');
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
   doc.setTextColor(255, 255, 255);
-  doc.text('AppReady AI — Readiness Assessment Report', margin, 38);
+  doc.text('AppReady AI — Readiness Assessment Report', margin, 36);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.setTextColor(203, 213, 225);
   doc.text(
     `Application: ${assessment.applicationName}  |  Platform: ${assessment.targetPlatform.toUpperCase()}  |  Framework: ${assessment.detectedFramework}`,
     margin,
-    60,
+    58,
   );
   doc.text(
-    `Assessed: ${new Date(assessment.completedAt || assessment.createdAt).toLocaleString()}  |  Rule Engine: v${assessment.ruleEngineVersion}`,
+    `Assessed: ${new Date(assessment.completedAt || assessment.createdAt).toLocaleString()}  |  Rule Engine: v${assessment.ruleEngineVersion}  |  Policy Snapshot: ${assessment.policySnapshotVersion || '2026.1'}`,
     margin,
-    74,
+    73,
   );
 
-  y = 114;
+  y = 116;
 
   // Risk summary
   const risk = assessment.riskSummary;
@@ -64,9 +70,6 @@ export function generateAssessmentPdfBuffer(assessment: AssessmentRecord): Buffe
   if (risk) {
     doc.setFillColor(241, 245, 249);
     doc.rect(margin, y, contentWidth, 44, 'F');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.setTextColor(15, 23, 42);
     const colW = contentWidth / 4;
     const stats: Array<[string, number]> = [
       ['PASS', risk.counts.PASS],
@@ -99,7 +102,7 @@ export function generateAssessmentPdfBuffer(assessment: AssessmentRecord): Buffe
     y += 8;
   }
 
-  // AI / Executive summary if present
+  // AI / Executive summary
   if (assessment.aiExplanation) {
     ensureSpace(80);
     doc.setFont('helvetica', 'bold');
@@ -107,7 +110,7 @@ export function generateAssessmentPdfBuffer(assessment: AssessmentRecord): Buffe
     doc.setTextColor(29, 78, 216);
     doc.text(
       assessment.aiExplanation.source === 'gemini'
-        ? 'AI-Assisted Summary (Gemini Explanation — Rule Statuses Unchanged)'
+        ? `AI-Assisted Summary (${assessment.aiExplanation.modelUsed || 'gemini-helium'} — Prompt v${assessment.aiExplanation.promptVersion || '2026.1.0'})`
         : 'Executive Summary (Deterministic Fallback)',
       margin,
       y,
@@ -138,11 +141,11 @@ export function generateAssessmentPdfBuffer(assessment: AssessmentRecord): Buffe
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
   doc.setTextColor(15, 23, 42);
-  doc.text('Detailed Policy Findings', margin, y);
+  doc.text('Detailed Policy & Security Findings', margin, y);
   y += 16;
 
   for (const f of assessment.findings) {
-    ensureSpace(88);
+    ensureSpace(96);
     doc.setDrawColor(226, 232, 240);
     doc.line(margin, y, margin + contentWidth, y);
     y += 14;
@@ -160,13 +163,14 @@ export function generateAssessmentPdfBuffer(assessment: AssessmentRecord): Buffe
     doc.setTextColor(...statusColor);
     doc.text(`[${f.status}]`, margin, y);
     doc.setTextColor(15, 23, 42);
-    doc.text(`${f.title} (${f.ruleId})`, margin + 96, y);
+    const titleLines = doc.splitTextToSize(`${f.title} (${f.ruleId} v${f.ruleVersion})`, contentWidth - 96) as string[];
+    doc.text(titleLines[0] || '', margin + 96, y);
     y += 13;
 
     doc.setFont('helvetica', 'normal');
     writeWrapped(
-      `Severity: ${f.severity}  |  Confidence: ${f.confidence}  |  Platform: ${f.platform}  |  Category: ${f.category}`,
-      8.5,
+      `Kind: ${(f.findingKind || 'store_policy').replace(/_/g, ' ')}  |  Severity: ${f.severity}  |  Confidence: ${f.confidence}  |  Platform: ${f.platform}`,
+      8.2,
       [100, 116, 139],
       contentWidth,
       11,
@@ -180,17 +184,30 @@ export function generateAssessmentPdfBuffer(assessment: AssessmentRecord): Buffe
         .join('; ');
       writeWrapped(`Evidence: ${locs}`, 8.2, [71, 85, 105], contentWidth, 11);
     }
-    writeWrapped(
-      `Reference: ${f.policyReference.title} — ${f.policyReference.officialUrl} [${f.policyReference.verificationStatus}]`,
-      8,
-      [29, 78, 216],
-      contentWidth,
-      10.5,
-    );
-    y += 6;
+
+    ensureSpace(16);
+    doc.setFontSize(8);
+    doc.setTextColor(71, 85, 105);
+    const refPrefix = `Reference: ${f.policyReference.title} [${f.policyReference.verificationStatus}] — `;
+    const refWidth = doc.getTextWidth(refPrefix);
+    doc.text(refPrefix, margin, y);
+    doc.setTextColor(29, 78, 216);
+    if (refWidth + 140 < contentWidth) {
+      doc.textWithLink(f.policyReference.officialUrl, margin + refWidth, y, {
+        url: f.policyReference.officialUrl,
+      });
+      y += 12;
+    } else {
+      y += 11;
+      doc.textWithLink(f.policyReference.officialUrl, margin, y, {
+        url: f.policyReference.officialUrl,
+      });
+      y += 12;
+    }
+    y += 5;
   }
 
-  // Disclaimer footer block
+  // Disclaimer block
   ensureSpace(64);
   y += 10;
   doc.setDrawColor(203, 213, 225);
@@ -204,6 +221,25 @@ export function generateAssessmentPdfBuffer(assessment: AssessmentRecord): Buffe
   doc.setFont('helvetica', 'normal');
   writeWrapped(APPREADY_DISCLAIMER, 8.2, [100, 116, 139], contentWidth, 11);
 
-  const arrayBuf = doc.output('arraybuffer');
-  return Buffer.from(arrayBuf);
+  // Page numbering footer across every page
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(148, 163, 184);
+    doc.text(
+      `AppReady AI · Assessment ${assessment.id}`,
+      margin,
+      pageHeight - 24,
+    );
+    doc.text(
+      `Page ${p} of ${totalPages}`,
+      pageWidth - margin,
+      pageHeight - 24,
+      { align: 'right' },
+    );
+  }
+
+  return Buffer.from(doc.output('arraybuffer'));
 }

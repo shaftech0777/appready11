@@ -29,9 +29,12 @@ export type JobStatus =
   | 'QUEUED'
   | 'ANALYZING'
   | 'EVALUATING'
+  | 'GENERATING_EXPLANATIONS'
   | 'GENERATING_REPORT'
   | 'COMPLETED'
   | 'FAILED';
+
+export type FindingKind = 'store_policy' | 'technical_security' | 'informational';
 
 export type QuestionType = 'single_choice' | 'multiple_choice' | 'yes_no' | 'text';
 
@@ -92,6 +95,7 @@ export interface ApplicationRecord {
 export interface QuestionnaireSubmission {
   id: string;
   applicationId: string;
+  ownerId?: string;
   version: string;
   answers: QuestionnaireAnswers;
   submittedAt: string;
@@ -121,10 +125,12 @@ export interface SourceFileRecord {
 export interface RepositorySubmission {
   id: string;
   applicationId: string;
+  ownerId?: string;
   sourceType: 'zip_upload' | 'github_public' | 'sample_project';
   label: string;
   originalFileName?: string;
   archiveSizeBytes?: number;
+  storagePath?: string;
   githubUrl?: string;
   defaultBranch?: string;
   commitSha?: string;
@@ -185,6 +191,7 @@ export interface ComplianceRuleMetadata {
   version: string;
   name: string;
   platform: 'android' | 'ios' | 'cross_platform';
+  findingKind?: FindingKind;
   category: string;
   description: string;
   defaultSeverity: SeverityLevel;
@@ -200,6 +207,7 @@ export interface AssessmentFinding {
   ruleVersion: string;
   applicationId: string;
   platform: 'android' | 'ios' | 'cross_platform';
+  findingKind?: FindingKind;
   category: string;
   title: string;
   description: string;
@@ -250,6 +258,9 @@ export interface AiFindingExplanation {
 export interface AiExplanationReport {
   source: 'gemini' | 'deterministic_fallback';
   modelUsed?: string;
+  promptVersion?: string;
+  cacheHit?: boolean;
+  errorCategory?: 'missing_key' | 'disabled' | 'timeout' | 'rate_limited' | 'invalid_response' | 'upstream_error' | 'parse_error';
   generatedAt: string;
   executiveSummary: string;
   uncertaintyNote: string;
@@ -269,6 +280,7 @@ export interface JobStepLog {
 export interface AssessmentRecord {
   id: string;
   applicationId: string;
+  ownerId?: string;
   applicationName: string;
   targetPlatform: TargetPlatform;
   submissionId: string | null;
@@ -276,6 +288,7 @@ export interface AssessmentRecord {
   detectedFramework: DetectedFramework;
   questionnaireSubmissionId: string | null;
   ruleEngineVersion: string;
+  policySnapshotVersion?: string;
   jobStatus: JobStatus;
   jobSteps: JobStepLog[];
   errorMessage?: string;
@@ -287,6 +300,24 @@ export interface AssessmentRecord {
   aiExplanation: AiExplanationReport | null;
   createdAt: string;
   completedAt?: string;
+}
+
+export interface AssessmentJobRecord {
+  id: string;
+  assessmentId: string;
+  applicationId: string;
+  ownerId: string;
+  idempotencyKey: string;
+  includeAiExplanation: boolean;
+  status: JobStatus;
+  attempts: number;
+  maxAttempts: number;
+  lockedBy?: string | null;
+  lockedUntil?: string | null;
+  nextRunAt: string;
+  lastError?: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface DashboardSummary {

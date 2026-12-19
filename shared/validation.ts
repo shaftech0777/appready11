@@ -92,3 +92,27 @@ export const aiExplanationOutputSchema = z.object({
     }),
   ),
 });
+
+export const paginationQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  sort: z.enum(['createdAt', 'updatedAt', 'name']).optional().default('createdAt'),
+  order: z.enum(['asc', 'desc']).optional().default('desc'),
+  search: z.string().trim().max(120).optional(),
+});
+
+export const findingsFilterSchema = z.object({
+  status: z.enum(['PASS', 'FAIL', 'NEEDS_REVIEW', 'NOT_APPLICABLE']).optional(),
+  severity: z.enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL']).optional(),
+  platform: z.enum(['android', 'ios', 'cross_platform']).optional(),
+  findingKind: z.enum(['store_policy', 'technical_security', 'informational']).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+export const safeIdParamSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(128)
+  .regex(/^[a-zA-Z0-9._-]+$/, 'Invalid identifier format.');

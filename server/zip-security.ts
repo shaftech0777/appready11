@@ -6,7 +6,9 @@ export const ZIP_LIMITS = {
   MAX_UNCOMPRESSED_BYTES: 50 * 1024 * 1024, // 50 MB total uncompressed
   MAX_SINGLE_FILE_BYTES: 2 * 1024 * 1024, // 2 MB per inspected text file
   MAX_ENTRIES: 2000,
+  MAX_NESTING_DEPTH: 20,
   MAX_COMPRESSION_RATIO: 100,
+  MAX_PROCESS_TIME_MS: 10_000,
 };
 
 const ALLOWED_TEXT_EXTENSIONS = new Set([
@@ -195,6 +197,23 @@ export async function safelyExtractZip(
     offset = idx + 30 + nameLen + extraLen;
   }
 
+  // Pre-scan raw ZIP central directory headers (PK\x01\x02) to catch spoofed/mismatched traversal paths
+  let cdOffset = 0;
+  while (cdOffset + 46 <= buffer.length) {
+    const idx = buffer.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]), cdOffset);
+    if (idx < 0 || idx + 46 > buffer.length) break;
+    const nameLen = buffer.readUInt16LE(idx + 28);
+    const extraLen = buffer.readUInt16LE(idx + 30);
+    const commentLen = buffer.readUInt16LE(idx + 32);
+    if (idx + 46 + nameLen <= buffer.length && nameLen > 0) {
+      const rawName = buffer.subarray(idx + 46, idx + 46 + nameLen).toString('utf8');
+      if (isUnsafeArchivePath(rawName)) {
+        throw new Error(`Unsafe central-directory entry path detected and rejected: "${rawName}".`);
+      }
+    }
+    cdOffset = idx + 46 + nameLen + extraLen + commentLen;
+  }
+
   let zip: JSZip;
   try {
     zip = await JSZip.loadAsync(buffer, { checkCRC32: false });
@@ -222,8 +241,13 @@ export async function safelyExtractZip(
   let skippedFileCount = 0;
   const MAX_SOURCE_INSPECTIONS = 120;
   let inspectedSourceCount = 0;
+  const startedAt = Date.now();
 
   for (const entry of fileEntries) {
+    if (Date.now() - startedAt > ZIP_LIMITS.MAX_PROCESS_TIME_MS) {
+      throw new Error('Archive extraction exceeded the safety processing time limit.');
+    }
+
     if (isUnsafeArchivePath(entry.name)) {
       throw new Error(`Unsafe archive entry path detected and rejected: "${entry.name}".`);
     }
@@ -246,6 +270,11 @@ export async function safelyExtractZip(
 
     const lowerPath = cleanPath.toLowerCase();
     const parts = lowerPath.split('/');
+    if (parts.length > ZIP_LIMITS.MAX_NESTING_DEPTH) {
+      throw new Error(
+        `Archive rejected: directory nesting depth exceeds maximum (${ZIP_LIMITS.MAX_NESTING_DEPTH}).`,
+      );
+    }
     const baseName = parts[parts.length - 1];
 
     // Inspect declared internal uncompressed size metadata when present before inflating

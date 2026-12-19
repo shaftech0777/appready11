@@ -1,15 +1,36 @@
 import crypto from 'node:crypto';
+import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import type { EvidenceItem, SourceFileRecord } from '../../shared/types.ts';
 
-function findLineNumber(content: string, index: number): number {
+const xmlParser = new XMLParser({
+  ignoreAttributes: false,
+  attributeNamePrefix: '@_',
+  allowBooleanAttributes: true,
+  parseTagValue: false,
+  parseAttributeValue: false,
+  processEntities: false,
+});
+
+function findLineNumber(content: string, needle: string): number {
+  const idx = content.indexOf(needle);
+  if (idx < 0) return 1;
+  return content.slice(0, idx).split('\n').length;
+}
+
+function findLineNumberRegex(content: string, index: number): number {
   if (index < 0) return 1;
   return content.slice(0, index).split('\n').length;
 }
 
+function toArray<T>(val: T | T[] | undefined | null): T[] {
+  if (val === undefined || val === null) return [];
+  return Array.isArray(val) ? val : [val];
+}
+
 const KNOWN_ANDROID_SDKS: Array<{ pattern: RegExp; label: string; category: string }> = [
-  { pattern: /com\.google\.firebase:firebase-analytics/i, label: 'Firebase Analytics', category: 'analytics' },
-  { pattern: /com\.google\.firebase:firebase-crashlytics/i, label: 'Firebase Crashlytics', category: 'crash_reporting' },
-  { pattern: /com\.google\.android\.gms:play-services-ads/i, label: 'Google Mobile Ads (AdMob)', category: 'advertising' },
+  { pattern: /com\.google\.firebase:firebase-analytics|firebase-analytics/i, label: 'Firebase Analytics', category: 'analytics' },
+  { pattern: /com\.google\.firebase:firebase-crashlytics|firebase-crashlytics/i, label: 'Firebase Crashlytics', category: 'crash_reporting' },
+  { pattern: /com\.google\.android\.gms:play-services-ads|play-services-ads/i, label: 'Google Mobile Ads (AdMob)', category: 'advertising' },
   { pattern: /com\.facebook\.android:facebook-(?:android-sdk|core)/i, label: 'Meta / Facebook SDK', category: 'tracking_social' },
   { pattern: /com\.appsflyer:af-android-sdk/i, label: 'AppsFlyer Attribution SDK', category: 'tracking_attribution' },
   { pattern: /com\.adjust\.sdk:adjust-android/i, label: 'Adjust Attribution SDK', category: 'tracking_attribution' },
@@ -69,137 +90,157 @@ export function analyzeAndroidSources(
 
   for (const manifest of manifestFiles) {
     const content = manifest.content;
+    const isValidXml = XMLValidator.validate(content) === true;
 
-    // Permissions
-    const permRegex = /<uses-permission[^>]*android:name\s*=\s*["']([^"']+)["'][^>]*>/gi;
-    let match: RegExpExecArray | null;
-    while ((match = permRegex.exec(content)) !== null) {
-      const perm = match[1];
-      const lineNumber = findLineNumber(content, match.index);
+    if (!isValidXml) {
+      makeItem({
+        category: 'missing_file',
+        filePath: manifest.path,
+        lineNumber: 1,
+        key: 'android_manifest_malformed',
+        value: 'AndroidManifest.xml could not be parsed as valid XML',
+        sourceType: 'missing_information',
+        confidence: 'HIGH',
+        context: 'Malformed XML prevents reliable static verification of manifest attributes.',
+      });
+      continue;
+    }
+
+    const parsed = xmlParser.parse(content) as { manifest?: Record<string, unknown> };
+    const root = parsed.manifest ?? {};
+
+    // Structured permissions extraction
+    for (const permNode of toArray(root['uses-permission'] as Record<string, unknown> | Array<Record<string, unknown>>)) {
+      const perm = String(permNode['@_android:name'] || '');
+      if (!perm) continue;
       makeItem({
         category: 'permissions',
         filePath: manifest.path,
-        lineNumber,
+        lineNumber: findLineNumber(content, perm),
         key: SENSITIVE_PERMISSIONS.has(perm) ? 'sensitive_permission' : 'permission',
         value: perm,
         sourceType: 'direct_config',
         confidence: 'HIGH',
-        context: match[0].trim().slice(0, 140),
+        context: `<uses-permission android:name="${perm}" />`,
       });
     }
 
-    // Debuggable flag
-    const debugMatch = /android:debuggable\s*=\s*["'](true|false)["']/i.exec(content);
-    if (debugMatch) {
+    const appNode = (root.application ?? {}) as Record<string, unknown>;
+    if (appNode['@_android:debuggable'] !== undefined) {
+      const val = String(appNode['@_android:debuggable']).toLowerCase();
       makeItem({
         category: 'security',
         filePath: manifest.path,
-        lineNumber: findLineNumber(content, debugMatch.index),
+        lineNumber: findLineNumber(content, 'android:debuggable'),
         key: 'android_debuggable',
-        value: debugMatch[1].toLowerCase(),
+        value: val,
         sourceType: 'direct_config',
         confidence: 'HIGH',
-        context: debugMatch[0],
+        context: `android:debuggable="${val}" (Note: manifest alone does not verify final Gradle release build merge.)`,
       });
     }
 
-    // Cleartext traffic
-    const cleartextMatch = /android:usesCleartextTraffic\s*=\s*["'](true|false)["']/i.exec(content);
-    if (cleartextMatch) {
+    if (appNode['@_android:usesCleartextTraffic'] !== undefined) {
+      const val = String(appNode['@_android:usesCleartextTraffic']).toLowerCase();
       makeItem({
         category: 'security',
         filePath: manifest.path,
-        lineNumber: findLineNumber(content, cleartextMatch.index),
+        lineNumber: findLineNumber(content, 'android:usesCleartextTraffic'),
         key: 'uses_cleartext_traffic',
-        value: cleartextMatch[1].toLowerCase(),
+        value: val,
         sourceType: 'direct_config',
         confidence: 'HIGH',
-        context: cleartextMatch[0],
+        context: `android:usesCleartextTraffic="${val}"`,
       });
     }
 
-    // AllowBackup
-    const backupMatch = /android:allowBackup\s*=\s*["'](true|false)["']/i.exec(content);
-    if (backupMatch) {
+    if (appNode['@_android:allowBackup'] !== undefined) {
+      const val = String(appNode['@_android:allowBackup']).toLowerCase();
       makeItem({
         category: 'security',
         filePath: manifest.path,
-        lineNumber: findLineNumber(content, backupMatch.index),
+        lineNumber: findLineNumber(content, 'android:allowBackup'),
         key: 'allow_backup',
-        value: backupMatch[1].toLowerCase(),
+        value: val,
         sourceType: 'direct_config',
         confidence: 'HIGH',
-        context: backupMatch[0],
+        context: `android:allowBackup="${val}"`,
       });
     }
 
-    // Network security config reference
-    const nscMatch = /android:networkSecurityConfig\s*=\s*["']([^"']+)["']/i.exec(content);
-    if (nscMatch) {
+    if (appNode['@_android:networkSecurityConfig']) {
+      const ref = String(appNode['@_android:networkSecurityConfig']);
       makeItem({
         category: 'security',
         filePath: manifest.path,
-        lineNumber: findLineNumber(content, nscMatch.index),
+        lineNumber: findLineNumber(content, 'android:networkSecurityConfig'),
         key: 'network_security_config_ref',
-        value: nscMatch[1],
+        value: ref,
         sourceType: 'direct_config',
         confidence: 'HIGH',
-        context: nscMatch[0],
       });
     }
 
-    // Exported components with intent-filter
-    const componentRegex = /<(activity|service|receiver)\b([\s\S]*?)>/gi;
-    let compMatch: RegExpExecArray | null;
-    while ((compMatch = componentRegex.exec(content)) !== null) {
-      const attrs = compMatch[2];
-      const nameMatch = /android:name\s*=\s*["']([^"']+)["']/i.exec(attrs);
-      const exportedMatch = /android:exported\s*=\s*["'](true|false)["']/i.exec(attrs);
-      if (exportedMatch && exportedMatch[1].toLowerCase() === 'true') {
-        const compName = nameMatch ? nameMatch[1] : compMatch[1];
+    // Exported components
+    for (const tag of ['activity', 'service', 'receiver'] as const) {
+      for (const comp of toArray(appNode[tag] as Record<string, unknown> | Array<Record<string, unknown>>)) {
+        const exported = String(comp['@_android:exported'] || '').toLowerCase();
+        if (exported === 'true') {
+          const compName = String(comp['@_android:name'] || tag);
+          makeItem({
+            category: 'manifest',
+            filePath: manifest.path,
+            lineNumber: findLineNumber(content, compName),
+            key: 'exported_component',
+            value: `${tag}:${compName}`,
+            sourceType: 'direct_config',
+            confidence: 'HIGH',
+            context: `android:exported="true" on ${tag} (${compName})`,
+          });
+        }
+      }
+    }
+  }
+
+  // Structured network_security_config.xml parsing
+  const nscFiles = files.filter((f) => f.path.toLowerCase().includes('network_security_config') && f.path.toLowerCase().endsWith('.xml'));
+  for (const nsc of nscFiles) {
+    if (XMLValidator.validate(nsc.content) === true) {
+      const parsed = xmlParser.parse(nsc.content) as {
+        'network-security-config'?: { 'base-config'?: Record<string, unknown> };
+      };
+      const baseCfg = parsed['network-security-config']?.['base-config'];
+      if (baseCfg?.['@_cleartextTrafficPermitted'] !== undefined) {
+        const val = String(baseCfg['@_cleartextTrafficPermitted']).toLowerCase();
         makeItem({
-          category: 'manifest',
-          filePath: manifest.path,
-          lineNumber: findLineNumber(content, compMatch.index),
-          key: 'exported_component',
-          value: `${compMatch[1]}:${compName}`,
+          category: 'security',
+          filePath: nsc.path,
+          lineNumber: findLineNumber(nsc.content, 'cleartextTrafficPermitted'),
+          key: 'nsc_cleartext_permitted',
+          value: val,
           sourceType: 'direct_config',
-          confidence: 'MEDIUM',
-          context: `android:exported="true" on ${compMatch[1]} (${compName})`,
+          confidence: 'HIGH',
+          context: `base-config cleartextTrafficPermitted="${val}"`,
         });
       }
     }
   }
 
-  // Network security config XML files
-  const nscFiles = files.filter((f) => f.path.toLowerCase().includes('network_security_config'));
-  for (const nsc of nscFiles) {
-    const clearMatch = /cleartextTrafficPermitted\s*=\s*["'](true|false)["']/i.exec(nsc.content);
-    if (clearMatch) {
-      makeItem({
-        category: 'security',
-        filePath: nsc.path,
-        lineNumber: findLineNumber(nsc.content, clearMatch.index),
-        key: 'nsc_cleartext_permitted',
-        value: clearMatch[1].toLowerCase(),
-        sourceType: 'direct_config',
-        confidence: 'HIGH',
-        context: clearMatch[0],
-      });
-    }
-  }
-
-  // Gradle build files
+  // Gradle build files + Gradle version catalog (libs.versions.toml)
   const gradleFiles = files.filter((f) => {
     const lower = f.path.toLowerCase();
-    return lower.endsWith('build.gradle') || lower.endsWith('build.gradle.kts');
+    return (
+      lower.endsWith('build.gradle') ||
+      lower.endsWith('build.gradle.kts') ||
+      lower.endsWith('libs.versions.toml')
+    );
   });
 
   if (gradleFiles.length === 0) {
     makeItem({
       category: 'missing_file',
       key: 'android_gradle_missing',
-      value: 'No build.gradle or build.gradle.kts file found',
+      value: 'No build.gradle, build.gradle.kts, or libs.versions.toml found',
       sourceType: 'missing_information',
       confidence: 'HIGH',
       context: 'Required to verify targetSdkVersion, minSdkVersion, and third-party dependencies.',
@@ -209,12 +250,12 @@ export function analyzeAndroidSources(
   for (const gradle of gradleFiles) {
     const content = gradle.content;
 
-    const targetMatch = /targetSdk(?:Version)?\s*[= (]\s*(\d{2})/i.exec(content);
+    const targetMatch = /targetSdk(?:Version)?\s*[= (]\s*["']?(\d{2})["']?/i.exec(content);
     if (targetMatch) {
       makeItem({
         category: 'manifest',
         filePath: gradle.path,
-        lineNumber: findLineNumber(content, targetMatch.index),
+        lineNumber: findLineNumberRegex(content, targetMatch.index),
         key: 'target_sdk_version',
         value: targetMatch[1],
         sourceType: 'direct_config',
@@ -223,12 +264,12 @@ export function analyzeAndroidSources(
       });
     }
 
-    const minMatch = /minSdk(?:Version)?\s*[= (]\s*(\d{2})/i.exec(content);
+    const minMatch = /minSdk(?:Version)?\s*[= (]\s*["']?(\d{2})["']?/i.exec(content);
     if (minMatch) {
       makeItem({
         category: 'manifest',
         filePath: gradle.path,
-        lineNumber: findLineNumber(content, minMatch.index),
+        lineNumber: findLineNumberRegex(content, minMatch.index),
         key: 'min_sdk_version',
         value: minMatch[1],
         sourceType: 'direct_config',
@@ -243,7 +284,7 @@ export function analyzeAndroidSources(
         makeItem({
           category: 'sdk_dependency',
           filePath: gradle.path,
-          lineNumber: findLineNumber(content, m.index),
+          lineNumber: findLineNumberRegex(content, m.index),
           key: `sdk_${sdk.category}`,
           value: sdk.label,
           sourceType: 'detected_dependency',
@@ -254,7 +295,7 @@ export function analyzeAndroidSources(
     }
   }
 
-  // Kotlin / Java source-code indicators (WebView & account deletion clues)
+  // Kotlin / Java source-code indicators
   const sourceFiles = files.filter((f) => {
     const lower = f.path.toLowerCase();
     return lower.endsWith('.kt') || lower.endsWith('.java');
@@ -266,7 +307,7 @@ export function analyzeAndroidSources(
       makeItem({
         category: 'security',
         filePath: src.path,
-        lineNumber: findLineNumber(src.content, jsMatch.index),
+        lineNumber: findLineNumberRegex(src.content, jsMatch.index),
         key: 'webview_js_enabled',
         value: 'true',
         sourceType: 'inferred_indicator',
@@ -280,7 +321,7 @@ export function analyzeAndroidSources(
       makeItem({
         category: 'security',
         filePath: src.path,
-        lineNumber: findLineNumber(src.content, fileAccessMatch.index),
+        lineNumber: findLineNumberRegex(src.content, fileAccessMatch.index),
         key: 'webview_file_access',
         value: 'true',
         sourceType: 'inferred_indicator',
@@ -294,7 +335,7 @@ export function analyzeAndroidSources(
       makeItem({
         category: 'security',
         filePath: src.path,
-        lineNumber: findLineNumber(src.content, httpMatch.index),
+        lineNumber: findLineNumberRegex(src.content, httpMatch.index),
         key: 'cleartext_url_literal',
         value: httpMatch[0].slice(1, -1).slice(0, 90),
         sourceType: 'inferred_indicator',

@@ -122,6 +122,7 @@ function createSeededState(): StoredState {
     repositorySubmissions.push({
       id: repoId,
       applicationId: appId,
+      ownerId: profile.id,
       sourceType: 'sample_project',
       label: bundle.option.name,
       fileCount: bundle.files.length,
@@ -137,6 +138,7 @@ function createSeededState(): StoredState {
     assessments.push({
       id: assessId,
       applicationId: appId,
+      ownerId: profile.id,
       applicationName: bundle.option.name,
       targetPlatform: bundle.option.platform,
       submissionId: repoId,
